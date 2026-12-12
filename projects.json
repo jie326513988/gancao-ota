@@ -1,6 +1,6 @@
 {
   "site_title": "甘草的开源OTA",
-  "updated_at": "2026-12-12T14:47:12Z",
+  "updated_at": "2026-12-12T14:50:29Z",
   "projects": [
     {
       "slug": "mini_2812",
@@ -11,8 +11,8 @@
       "version": "26121202",
       "size": 1917952,
       "sha256": "7661e1a0a23a0ebe2e84ecf0e5fb9082446a05881486b6127fdf5d3638d8c98b",
-      "published_at": "2026-12-12T14:47:12Z",
-      "notes": "升级为甘草的开源OTA多项目统一地址",
+      "published_at": "2026-12-12T14:50:29Z",
+      "notes": "feat: 集成 build_tool 一键 OTA 推送并升级为甘草的开源OTA多项目平台",
       "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121202.bin",
       "manifest_url": "https://jie326513988.github.io/gancao-ota/mini_2812/manifest.json",
       "page_url": "https://jie326513988.github.io/gancao-ota/mini_2812/"
