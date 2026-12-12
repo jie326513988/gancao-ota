@@ -1,0 +1,22 @@
+{
+  "project": "mini_2812",
+  "chip": "esp32s3",
+  "version": "26121201",
+  "bin": "firmware/mini_2812-26121201.bin",
+  "url": "https://jie326513988.github.io/mini_2812-ota/firmware/mini_2812-26121201.bin",
+  "size": 1917936,
+  "sha256": "9fb5a30db0d60d4f7697c8616f417cc6ce1d10a08cc66ba16d4f9c6199ba1843",
+  "published_at": "2026-12-12T14:28:40Z",
+  "notes": "首次发布：支持方式 A 设备直连与方式 B 浏览器中转 OTA",
+  "history": [
+    {
+      "version": "26121201",
+      "bin": "firmware/mini_2812-26121201.bin",
+      "url": "https://jie326513988.github.io/mini_2812-ota/firmware/mini_2812-26121201.bin",
+      "size": 1917936,
+      "sha256": "9fb5a30db0d60d4f7697c8616f417cc6ce1d10a08cc66ba16d4f9c6199ba1843",
+      "published_at": "2026-12-12T14:28:40Z",
+      "notes": "首次发布：支持方式 A 设备直连与方式 B 浏览器中转 OTA"
+    }
+  ]
+}
