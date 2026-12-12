@@ -1,0 +1,24 @@
+{
+  "project": "mini_2812",
+  "slug": "mini_2812",
+  "chip": "esp32s3",
+  "version": "26121202",
+  "bin": "firmware/mini_2812-26121202.bin",
+  "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121202.bin",
+  "size": 1917952,
+  "sha256": "7661e1a0a23a0ebe2e84ecf0e5fb9082446a05881486b6127fdf5d3638d8c98b",
+  "published_at": "2026-12-12T14:47:12Z",
+  "notes": "升级为甘草的开源OTA多项目统一地址",
+  "history": [
+    {
+      "version": "26121202",
+      "bin": "firmware/mini_2812-26121202.bin",
+      "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121202.bin",
+      "size": 1917952,
+      "sha256": "7661e1a0a23a0ebe2e84ecf0e5fb9082446a05881486b6127fdf5d3638d8c98b",
+      "published_at": "2026-12-12T14:47:12Z",
+      "notes": "升级为甘草的开源OTA多项目统一地址"
+    }
+  ],
+  "description": "ESP32-S3 16x16 像素灯板"
+}
