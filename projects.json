@@ -1,46 +1,5 @@
 {
   "site_title": "甘草酸不酸的OTA",
-  "updated_at": "2026-12-13T04:55:25Z",
-  "projects": [
-    {
-      "slug": "jdi_096",
-      "project": "jdi_096",
-      "title": "赛博挂坠",
-      "description": "ESP32-C3 0.96寸 JDI 反射屏挂件",
-      "chip": "esp32c3",
-      "version": "26121303",
-      "size": 1606640,
-      "sha256": "0be03350c9714a450f37ed15dc4c5041e4f8dacc0844c75896901f61b7bbcf6e",
-      "published_at": "2026-12-13T04:55:25Z",
-      "notes": "修复：提升wifi_auto栈+1KB至5632并记录上机实测OTA与内存提升",
-      "url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121303.bin",
-      "manifest_url": "https://jie326513988.github.io/gancao-ota/jdi_096/manifest.json",
-      "page_url": "https://jie326513988.github.io/gancao-ota/jdi_096/",
-      "hardware_url": "https://oshwhub.com/jie326513988/cyber-pendant",
-      "hardware_summary": "基于 ESP32-C3（4MB Flash）、0.96 寸 JDI 低功耗反射屏与侧边拨轮，原理图、PCB 与外壳资料均开源在立创开源广场。",
-      "full_url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121303-full.bin",
-      "full_size": 1672176,
-      "full_sha256": "eaf512785039dc4391f282dd1c489432e99666a3903dc76dc7c40b06d3541085"
-    },
-    {
-      "slug": "mini_2812",
-      "project": "mini_2812",
-      "title": "迷你幻彩点阵 16×16",
-      "description": "ESP32-S3 16x16 像素灯板",
-      "hardware_url": "https://oshwhub.com/jie326513988/mi-ni-dian-zhen-ws2812",
-      "hardware_summary": "基于 ESP32-S3（16MB Flash）与 16×16 WS2812 全彩点阵，原理图、PCB 与外壳资料均开源在立创开源广场。",
-      "chip": "esp32s3",
-      "version": "26121303",
-      "size": 1960464,
-      "sha256": "e8e888c258b9e42fe78ce3ce2c2a3980cdc338006a25a0ac67f3c366a3234229",
-      "published_at": "2026-12-13T02:45:48Z",
-      "notes": "style: 调整 OTA 固件中心网页为浅色暖纸主题并更新版本号",
-      "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121303.bin",
-      "manifest_url": "https://jie326513988.github.io/gancao-ota/mini_2812/manifest.json",
-      "page_url": "https://jie326513988.github.io/gancao-ota/mini_2812/",
-      "full_url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121303-full.bin",
-      "full_size": 2026000,
-      "full_sha256": "4efbe55fa3986af00557ff8a4f029e1da8af3a4b35a98338fa092e61edcd54e8"
-    }
-  ]
+  "updated_at": "",
+  "projects": []
 }
