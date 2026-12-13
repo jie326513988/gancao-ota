@@ -1,0 +1,35 @@
+{
+  "project": "jdi_096",
+  "slug": "jdi_096",
+  "chip": "esp32c3",
+  "version": "26121304",
+  "bin": "firmware/jdi_096-26121304.bin",
+  "url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121304.bin",
+  "size": 1368832,
+  "sha256": "e50bc10eae6b5768a44ac2cd974e596a47d0d85cf9d6532c501efefb20bff430",
+  "published_at": "2026-12-13T05:40:19Z",
+  "notes": "重构：解耦网络配网与OTA模块、支持本机自动连WiFi更新并裁剪Flash",
+  "full_bin": "firmware/jdi_096-26121304-full.bin",
+  "full_url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121304-full.bin",
+  "full_size": 1434368,
+  "full_sha256": "195169293f5c39e933ab5b1591fc2ddbdae1e59e2ca6ba73a6447d29a79066bf",
+  "history": [
+    {
+      "version": "26121304",
+      "bin": "firmware/jdi_096-26121304.bin",
+      "url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121304.bin",
+      "size": 1368832,
+      "sha256": "e50bc10eae6b5768a44ac2cd974e596a47d0d85cf9d6532c501efefb20bff430",
+      "published_at": "2026-12-13T05:40:19Z",
+      "notes": "重构：解耦网络配网与OTA模块、支持本机自动连WiFi更新并裁剪Flash",
+      "full_bin": "firmware/jdi_096-26121304-full.bin",
+      "full_url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121304-full.bin",
+      "full_size": 1434368,
+      "full_sha256": "195169293f5c39e933ab5b1591fc2ddbdae1e59e2ca6ba73a6447d29a79066bf"
+    }
+  ],
+  "title": "赛博挂坠",
+  "description": "ESP32-C3 0.96寸 JDI 反射屏挂件",
+  "hardware_url": "https://oshwhub.com/jie326513988/cyber-pendant",
+  "hardware_summary": "基于 ESP32-C3（4MB Flash）、0.96 寸 JDI 低功耗反射屏与侧边拨轮，原理图、PCB 与外壳资料均开源在立创开源广场。"
+}
