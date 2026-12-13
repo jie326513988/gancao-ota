@@ -4,21 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5efe2">
-  <title>甘草的开源OTA · 项目固件中心</title>
+  <meta name="description" content="甘草的开源OTA 项目固件中心，查看最新固件与历史版本，支持设备无线 OTA 与网页 USB 串口烧录。">
+  <title>甘草的开源OTA：项目固件中心</title>
   <style>
+    /* Hallmark · warm-paper · 8px grid · project firmware hub */
     :root {
       color-scheme: light;
       --bg: #f5efe2;
       --surface: #fbf8f1;
       --surface-subtle: #efe8d8;
+      --surface-hover: #e7decb;
       --border: #dfd6c3;
       --border-strong: #c8bca4;
       --ink: #24211c;
       --body: #443e35;
-      --muted: #787062;
+      --muted: #665e51;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --on-primary: #ffffff;
+      --on-primary: #f8faff;
+      --accent: #1d4ed8;
+      --accent-bg: #e6effc;
+      --accent-border: #bfd4f8;
       --ok-bg: #e5f2e8;
       --ok-ink: #1e603a;
       --ok-border: #b6d9bf;
@@ -27,6 +33,8 @@
       --warn-border: #e7c982;
       --err-bg: #fbe8e6;
       --err-ink: #b42318;
+      --err-border: #f0b9b4;
+      --shadow-card: 0 2px 12px rgba(68, 56, 36, .06);
       --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --s-1: 4px;
@@ -40,10 +48,14 @@
       --r-2: 8px;
       --r-3: 12px;
       --r-full: 999px;
+      --thumb-md: 96px;
+      --measure: 880px;
     }
 
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+
+    html, body { overflow-x: clip; }
 
     body {
       margin: 0;
@@ -51,16 +63,28 @@
       background: var(--bg);
       color: var(--body);
       font-family: var(--sans);
-      font-size: 14px;
+      font-size: 15px;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
-    a { color: #1d4ed8; }
+    a { color: var(--accent); }
+
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    h1, h2, h3 {
+      overflow-wrap: break-word;
+      min-width: 0;
+      text-wrap: balance;
+      color: var(--ink);
+    }
 
     .topbar { background: var(--surface); border-bottom: 1px solid var(--border); }
     .topbar-inner {
-      width: min(100%, 880px);
+      width: min(100%, var(--measure));
       margin: 0 auto;
       padding: var(--s-3) var(--s-4);
       display: flex;
@@ -79,31 +103,41 @@
       align-items: center;
       gap: var(--s-2);
     }
-    .back-link:hover { color: #1d4ed8; }
+    .back-link:hover { color: var(--accent); }
 
     .wrap {
-      width: min(100%, 880px);
+      width: min(100%, var(--measure));
       margin: 0 auto;
       padding: var(--s-8) var(--s-4) var(--s-12);
       display: grid;
-      gap: var(--s-6);
+      gap: var(--s-8);
     }
 
     .hero {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: var(--s-3);
+      gap: var(--s-4);
       flex-wrap: wrap;
+    }
+
+    .hero-ident { display: flex; align-items: center; gap: var(--s-4); min-width: 0; }
+    .proj-cover {
+      width: var(--thumb-md);
+      height: var(--thumb-md);
+      border-radius: var(--r-3);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      object-fit: cover;
+      flex-shrink: 0;
     }
 
     .hero h1 {
       margin: 0;
-      color: var(--ink);
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 700;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
     }
     .subtitle { margin: var(--s-1) 0 0; color: var(--muted); font-size: 15px; }
 
@@ -117,15 +151,14 @@
       border-radius: var(--r-full);
       font-size: 12px;
       font-weight: 600;
-      font-family: var(--mono);
       background: var(--surface-subtle);
-      color: var(--muted);
+      color: var(--body);
       border: 1px solid var(--border);
       white-space: nowrap;
     }
     .tag.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
     .tag.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
-    .tag.full { background: #e6effc; color: #1d4ed8; border-color: #bfd4f8; }
+    .tag.full { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
 
     button, .btn-link {
       display: inline-flex;
@@ -143,16 +176,17 @@
       line-height: 1.4;
       cursor: pointer;
       text-decoration: none;
-      transition: background .15s ease, border-color .15s ease, color .15s ease;
+      transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
     }
     button:hover, .btn-link:hover { background: var(--primary-hover); }
+    button:active:not(:disabled), .btn-link:active { transform: translateY(1px); }
 
     button.secondary, .btn-link.secondary {
       background: var(--surface-subtle);
       color: var(--ink);
       border-color: var(--border-strong);
     }
-    button.secondary:hover, .btn-link.secondary:hover { background: #e9e1cf; border-color: var(--muted); }
+    button.secondary:hover, .btn-link.secondary:hover { background: var(--surface-hover); border-color: var(--muted); }
 
     button.ghost, .btn-link.ghost {
       background: transparent;
@@ -162,7 +196,7 @@
       font-size: 13px;
       font-weight: 500;
     }
-    button.ghost:hover, .btn-link.ghost:hover { background: #efe8d8; color: var(--ink); }
+    button.ghost:hover, .btn-link.ghost:hover { background: var(--surface-subtle); color: var(--ink); }
 
     button.mini, .btn-link.mini { padding: var(--s-1) var(--s-3); font-size: 13px; }
     button:disabled, .btn-link[aria-disabled="true"] { opacity: .45; pointer-events: none; cursor: not-allowed; }
@@ -172,23 +206,22 @@
       border: 1px solid var(--border);
       border-radius: var(--r-3);
       padding: var(--s-4);
-      box-shadow: 0 2px 10px rgba(68, 56, 36, .06);
+      box-shadow: var(--shadow-card);
       display: grid;
       gap: var(--s-4);
+      min-width: 0;
     }
 
     .latest-head {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
+      align-items: center;
       gap: var(--s-3);
       flex-wrap: wrap;
     }
 
-    .eyebrow { display: block; font-size: 12px; font-weight: 600; color: #1d4ed8; margin-bottom: var(--s-1); }
     .latest-head h2 {
       margin: 0;
-      color: var(--ink);
       font-size: 24px;
       font-weight: 700;
       line-height: 1.25;
@@ -222,16 +255,23 @@
     .msg {
       padding: var(--s-3) var(--s-4);
       border-radius: var(--r-2);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--ok-ink);
-      color: var(--body);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-ink);
       font-size: 13px;
       word-break: break-word;
     }
-    .msg.err { border-left-color: var(--err-ink); background: var(--err-bg); color: var(--err-ink); }
+    .msg.err { border-color: var(--err-border); background: var(--err-bg); color: var(--err-ink); }
 
-    .section-title { margin: 0; color: var(--ink); font-size: 18px; font-weight: 600; }
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--s-3);
+      margin-bottom: var(--s-4);
+    }
+    .section-title { margin: 0; font-size: 18px; font-weight: 600; }
+    .section-sub { color: var(--muted); font-size: 13px; }
 
     .hist-list { list-style: none; margin: 0; padding: 0; display: grid; }
     .hist-list li {
@@ -247,25 +287,26 @@
     .hist-list li:last-child { border-bottom: none; padding-bottom: var(--s-1); }
 
     .hist-meta { display: grid; gap: var(--s-1); min-width: 0; flex: 1 1 280px; }
-    .hist-top { display: flex; align-items: baseline; gap: var(--s-2); flex-wrap: wrap; }
+    .hist-top { display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; }
     .hist-ver { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--ink); }
     .hist-info { font-size: 12px; color: var(--muted); font-family: var(--mono); }
     .hist-note { font-size: 13px; color: var(--body); word-break: break-word; }
 
-    .methods-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
-    @media (max-width: 760px) { .methods-grid { grid-template-columns: 1fr; } }
+    .methods-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
+    @media (max-width: 760px) { .methods-grid { grid-template-columns: minmax(0, 1fr); } }
 
     .method-card {
-      background: var(--surface-subtle);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: var(--r-2);
-      padding: var(--s-3);
+      border-radius: var(--r-3);
+      padding: var(--s-4);
+      box-shadow: var(--shadow-card);
       display: grid;
       gap: var(--s-2);
       align-content: start;
+      min-width: 0;
     }
-    .method-label { font-size: 12px; font-weight: 700; color: #1d4ed8; font-family: var(--mono); }
-    .method-card h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .method-card h3 { margin: 0; font-size: 15px; font-weight: 600; }
     .method-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
 
     code {
@@ -280,34 +321,39 @@
     }
 
     .hint { color: var(--muted); font-size: 13px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      button, .btn-link { transition: none; }
+      button:active:not(:disabled), .btn-link:active { transform: none; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="../" class="back-link">← 返回总览</a>
+      <a href="../" class="back-link">返回总览</a>
       <div class="row">
-        <a id="topFlasherLink" href="../flasher/" class="btn-link secondary mini">⚡ 网页烧录器</a>
-        <span id="hubBadge" class="tag">读取中…</span>
+        <a id="topFlasherLink" href="../flasher/" class="btn-link secondary mini">网页烧录器</a>
+        <span id="hubBadge" class="tag">读取中</span>
       </div>
     </div>
   </header>
 
   <main class="wrap">
     <section class="hero">
-      <div>
-        <h1 id="projHeading">项目固件中心</h1>
-        <p id="projSub" class="subtitle">公开编译产物分发站 · 自动校验 SHA-256 摘要</p>
+      <div class="hero-ident">
+        <img id="projCover" class="proj-cover" src="./cover.jpg" hidden alt="设备实物图">
+        <div>
+          <h1 id="projHeading">项目固件中心</h1>
+          <p id="projSub" class="subtitle">公开编译产物分发站，自动校验 SHA-256 摘要。</p>
+        </div>
       </div>
       <button id="refreshBtn" type="button" class="ghost mini">刷新清单</button>
     </section>
 
     <section class="card">
       <div class="latest-head">
-        <div>
-          <span class="eyebrow">最新可用版本</span>
-          <h2 id="latestVer">正在读取 manifest.json…</h2>
-        </div>
+        <h2 id="latestVer">正在读取 manifest.json</h2>
         <div class="row">
           <span id="latestFullBadge" class="tag full" hidden>含完整出厂包</span>
           <span id="latestTarget" class="tag">--</span>
@@ -318,14 +364,14 @@
 
       <div class="meta-strip">
         <span>应用体积 <strong id="latestSize">--</strong></span>
-        <span>发布 <strong id="latestDate">--</strong></span>
+        <span>发布时间 <strong id="latestDate">--</strong></span>
         <span>SHA-256 <strong id="latestSha">--</strong></span>
       </div>
 
       <div class="row cta-row">
-        <a id="usbFlashLink" href="../flasher/" class="btn-link" aria-disabled="true">⚡ 网页 USB 烧录</a>
+        <a id="usbFlashLink" href="../flasher/" class="btn-link" aria-disabled="true">网页 USB 烧录</a>
         <button id="downloadBtn" type="button" class="secondary" disabled>下载最新 .bin</button>
-        <button id="copyManifestBtn" type="button" class="ghost">复制 Manifest 地址</button>
+        <button id="copyManifestBtn" type="button" class="ghost">复制清单地址</button>
       </div>
 
       <div id="hubMsg" class="msg" hidden></div>
@@ -334,27 +380,27 @@
     <section class="card">
       <h2 class="section-title">历史版本</h2>
       <ul id="historyList" class="hist-list">
-        <li class="hint">正在加载历史版本…</li>
+        <li class="hint">正在加载历史版本</li>
       </ul>
     </section>
 
-    <section class="card">
-      <h2 class="section-title">三种升级与烧录方式</h2>
+    <section>
+      <div class="section-head">
+        <h2 class="section-title">三种升级与烧录方式</h2>
+        <span class="section-sub">按设备状态选择</span>
+      </div>
       <div class="methods-grid">
         <article class="method-card">
-          <span class="method-label">方式 A · 推荐</span>
-          <h3>设备直连在线升级</h3>
-          <p>设备已配网时，打开控制台「状态 → 无线固件升级」，点击方式 A 自动拉取更新并带失败回滚保护。</p>
+          <h3>方式 A：设备直连在线升级</h3>
+          <p>设备已配网时，打开控制台「状态 / 无线固件升级」，点击方式 A 自动拉取更新并带失败回滚保护。</p>
         </article>
         <article class="method-card">
-          <span class="method-label">方式 B · 无外网</span>
-          <h3>浏览器中转无线刷入</h3>
+          <h3>方式 B：浏览器中转无线刷入</h3>
           <p>下载校验后的 <code>.bin</code>，连接设备热点 <code>192.168.4.1</code>，使用方式 B 或本地文件无线推送。</p>
         </article>
         <article class="method-card">
-          <span class="method-label">方式 C · USB 救砖 / 空白板</span>
-          <h3>网页 USB 串口烧录</h3>
-          <p>Chrome / Edge 连线点击「网页 USB 烧录」，可选「完整出厂包 (0x0)」直接刷空白芯片，或「仅更新应用 (0x10000)」。</p>
+          <h3>方式 C：USB 网页串口烧录</h3>
+          <p>Chrome 或 Edge 连线点击「网页 USB 烧录」，可选「完整出厂包 (0x0)」直接刷空白芯片，或「仅更新应用 (0x10000)」。</p>
         </article>
       </div>
     </section>
@@ -364,6 +410,7 @@
     const $ = (id) => document.getElementById(id);
     const topFlasherLink = $('topFlasherLink');
     const usbFlashLink = $('usbFlashLink');
+    const projCover = $('projCover');
     const projHeading = $('projHeading');
     const projSub = $('projSub');
     const hubBadge = $('hubBadge');
@@ -465,10 +512,13 @@
         const ver = document.createElement('span');
         ver.className = 'hist-ver';
         ver.textContent = `v${it.version}`;
-        const info = document.createElement('span');
-        info.className = 'hist-info';
-        info.textContent = `${fmtBytes(it.size || 0)} · ${fmtDate(it.published_at)}`;
-        top.append(ver, info);
+        const sizeInfo = document.createElement('span');
+        sizeInfo.className = 'hist-info';
+        sizeInfo.textContent = fmtBytes(it.size || 0);
+        const dateInfo = document.createElement('span');
+        dateInfo.className = 'hist-info';
+        dateInfo.textContent = fmtDate(it.published_at);
+        top.append(ver, sizeInfo, dateInfo);
         if (it.full_url) {
           const fullTag = document.createElement('span');
           fullTag.className = 'tag full';
@@ -504,9 +554,20 @@
       });
     }
 
+    function loadCoverImage(src) {
+      if (!projCover || !src) return;
+      projCover.onload = () => { projCover.hidden = false; };
+      projCover.onerror = () => { projCover.hidden = true; };
+      if (projCover.getAttribute('src') !== src) {
+        projCover.src = src;
+      } else if (projCover.complete) {
+        projCover.hidden = projCover.naturalWidth === 0;
+      }
+    }
+
     async function loadManifest() {
       hubBadge.className = 'tag';
-      hubBadge.textContent = '读取中…';
+      hubBadge.textContent = '读取中';
       try {
         const res = await fetch('./manifest.json', { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
@@ -514,9 +575,10 @@
         latestManifest = m;
         const proj = m.project || m.slug || 'firmware';
         const slug = inferSlug(m);
-        document.title = `甘草的开源OTA · ${proj}`;
+        document.title = `甘草的开源OTA：${proj}`;
         projHeading.textContent = `${proj} 固件中心`;
         if (m.description) projSub.textContent = m.description;
+        if (m.image) loadCoverImage(m.image);
         topFlasherLink.href = flasherUrl(slug, '');
         usbFlashLink.href = flasherUrl(slug, m.version || '');
         usbFlashLink.setAttribute('aria-disabled', m.url ? 'false' : 'true');
@@ -524,7 +586,7 @@
         hubBadge.textContent = `最新 v${m.version}`;
         latestVer.textContent = `v${m.version}`;
         latestFullBadge.hidden = !m.full_url;
-        latestTarget.textContent = `${proj} · ${(m.chip || 'esp32').toUpperCase()}`;
+        latestTarget.textContent = `${proj} (${(m.chip || 'esp32').toUpperCase()})`;
         latestSize.textContent = fmtBytes(m.size || 0);
         latestDate.textContent = fmtDate(m.published_at);
         latestSha.textContent = m.sha256 ? (m.sha256.slice(0, 16) + '…') : '--';
@@ -556,6 +618,7 @@
       }
     });
 
+    loadCoverImage('./cover.jpg');
     loadManifest();
   </script>
 </body>

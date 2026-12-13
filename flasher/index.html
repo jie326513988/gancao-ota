@@ -4,21 +4,25 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5efe2">
-  <title>甘草的开源OTA · ESP32 网页版高速烧录器</title>
+  <meta name="description" content="甘草的开源OTA ESP32 网页版高速烧录器，免装驱动直连 USB 串口一键烧写完整出厂包或应用固件。">
+  <title>甘草的开源OTA：ESP32 网页版高速烧录器</title>
   <style>
+    /* Hallmark · warm-paper · 8px grid · web serial flasher */
     :root {
       color-scheme: light;
       --bg: #f5efe2;
       --surface: #fbf8f1;
       --surface-subtle: #efe8d8;
+      --surface-hover: #e7decb;
       --border: #dfd6c3;
       --border-strong: #c8bca4;
       --ink: #24211c;
       --body: #443e35;
-      --muted: #787062;
+      --muted: #665e51;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
-      --on-primary: #ffffff;
+      --on-primary: #f8faff;
+      --accent: #1d4ed8;
       --ok-bg: #e5f2e8;
       --ok-ink: #1e603a;
       --ok-border: #b6d9bf;
@@ -28,6 +32,12 @@
       --err-bg: #fbe8e6;
       --err-ink: #b42318;
       --err-border: #f0b9b4;
+      --err-hover: #f7d8d4;
+      --drop-hover-bg: #e6effc;
+      --console-bg: #1f1e1b;
+      --console-ink: #ece6da;
+      --shadow-card: 0 2px 12px rgba(68, 56, 36, .06);
+      --shadow-tab: 0 1px 2px rgba(68, 56, 36, .10);
       --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       --s-1: 4px;
@@ -41,10 +51,16 @@
       --r-2: 8px;
       --r-3: 12px;
       --r-full: 999px;
+      --thumb-sm: 64px;
+      --measure: 920px;
+      --offset-col: 136px;
+      --baud-col: 144px;
     }
 
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+
+    html, body { overflow-x: clip; }
 
     body {
       margin: 0;
@@ -52,14 +68,26 @@
       background: var(--bg);
       color: var(--body);
       font-family: var(--sans);
-      font-size: 14px;
+      font-size: 15px;
       line-height: 1.6;
       -webkit-font-smoothing: antialiased;
     }
 
+    a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible, .drop:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    h1, h2 {
+      overflow-wrap: break-word;
+      min-width: 0;
+      text-wrap: balance;
+      color: var(--ink);
+    }
+
     .topbar { background: var(--surface); border-bottom: 1px solid var(--border); }
     .topbar-inner {
-      width: min(100%, 920px);
+      width: min(100%, var(--measure));
       margin: 0 auto;
       padding: var(--s-3) var(--s-4);
       display: flex;
@@ -78,10 +106,10 @@
       align-items: center;
       gap: var(--s-2);
     }
-    .back-link:hover { color: #1d4ed8; }
+    .back-link:hover { color: var(--accent); }
 
     .wrap {
-      width: min(100%, 920px);
+      width: min(100%, var(--measure));
       margin: 0 auto;
       padding: var(--s-8) var(--s-4) var(--s-12);
       display: grid;
@@ -91,16 +119,17 @@
     .hero { display: grid; gap: var(--s-1); }
     .hero h1 {
       margin: 0;
-      color: var(--ink);
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 700;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
     }
     .subtitle { margin: 0; color: var(--muted); font-size: 15px; }
 
     .row { display: flex; flex-wrap: wrap; gap: var(--s-2); align-items: center; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--s-3); }
+    .row-between { justify-content: space-between; }
+    .row-end { justify-content: flex-end; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, minmax(0, 1fr))); gap: var(--s-3); }
     .pane-stack { display: grid; gap: var(--s-3); }
     .cta-row { margin-top: var(--s-2); }
 
@@ -111,9 +140,8 @@
       border-radius: var(--r-full);
       font-size: 12px;
       font-weight: 600;
-      font-family: var(--mono);
       background: var(--surface-subtle);
-      color: var(--muted);
+      color: var(--body);
       border: 1px solid var(--border);
       white-space: nowrap;
     }
@@ -126,9 +154,10 @@
       border: 1px solid var(--border);
       border-radius: var(--r-3);
       padding: var(--s-4);
-      box-shadow: 0 2px 10px rgba(68, 56, 36, .06);
+      box-shadow: var(--shadow-card);
       display: grid;
       gap: var(--s-4);
+      min-width: 0;
     }
 
     .step-head {
@@ -139,24 +168,8 @@
       flex-wrap: wrap;
     }
 
-    .step-title { display: flex; align-items: center; gap: var(--s-2); }
-
-    .step-num {
-      width: var(--s-6);
-      height: var(--s-6);
-      border-radius: var(--r-full);
-      background: var(--primary);
-      color: var(--on-primary);
-      font-family: var(--mono);
-      font-size: 13px;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .step-head h2 { margin: 0; color: var(--ink); font-size: 18px; font-weight: 600; }
+    .step-title { margin: 0; font-size: 18px; font-weight: 600; }
+    .log-heading { margin: 0; font-size: 16px; font-weight: 600; }
 
     button, .btn-link {
       display: inline-flex;
@@ -174,25 +187,46 @@
       line-height: 1.4;
       cursor: pointer;
       text-decoration: none;
-      transition: background .15s ease, border-color .15s ease, color .15s ease;
+      transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
     }
     button:hover, .btn-link:hover { background: var(--primary-hover); }
+    button:active:not(:disabled), .btn-link:active { transform: translateY(1px); }
     button.secondary, .btn-link.secondary { background: var(--surface-subtle); color: var(--ink); border-color: var(--border-strong); }
-    button.secondary:hover, .btn-link.secondary:hover { background: #e9e1cf; border-color: var(--muted); }
+    button.secondary:hover, .btn-link.secondary:hover { background: var(--surface-hover); border-color: var(--muted); }
     button.danger { background: var(--err-bg); color: var(--err-ink); border-color: var(--err-border); }
-    button.danger:hover { background: #f7d8d4; }
+    button.danger:hover { background: var(--err-hover); }
     button.mini, .btn-link.mini { padding: var(--s-1) var(--s-3); font-size: 13px; }
     button.lg { padding: var(--s-3) var(--s-6); font-size: 15px; }
-    button:disabled { opacity: .45; cursor: not-allowed; }
+    button:disabled, select:disabled, input:disabled { opacity: .45; cursor: not-allowed; }
+
+    .device-preview {
+      display: flex;
+      align-items: center;
+      gap: var(--s-3);
+      padding: var(--s-2) var(--s-3);
+      border-radius: var(--r-2);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .device-thumb {
+      width: var(--thumb-sm);
+      height: var(--thumb-sm);
+      border-radius: var(--r-2);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .device-meta { display: grid; gap: var(--s-1); min-width: 0; }
+    .device-meta strong { color: var(--ink); font-size: 14px; }
 
     .meta-strip {
       display: flex;
       flex-wrap: wrap;
       gap: var(--s-2) var(--s-4);
-      padding: var(--s-3) var(--s-4);
-      border-radius: var(--r-2);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
+      padding: var(--s-3) 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
       font-size: 13px;
       color: var(--muted);
     }
@@ -211,6 +245,7 @@
       font-family: var(--sans);
       font-size: 14px;
     }
+    .baud-select { width: var(--baud-col); }
 
     .tabs {
       display: inline-flex;
@@ -231,26 +266,24 @@
       cursor: pointer;
     }
     .tab-btn:hover { background: transparent; color: var(--ink); }
-    .tab-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px rgba(68, 56, 36, .10); }
+    .tab-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-tab); }
 
     .msg {
       padding: var(--s-3) var(--s-4);
       border-radius: var(--r-2);
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--ok-ink);
-      color: var(--body);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-ink);
       font-size: 13px;
       word-break: break-word;
     }
-    .msg.warn { border-left-color: var(--warn-ink); background: var(--warn-bg); color: var(--warn-ink); }
-    .msg.err { border-left-color: var(--err-ink); background: var(--err-bg); color: var(--err-ink); }
+    .msg.warn { border-color: var(--warn-border); background: var(--warn-bg); color: var(--warn-ink); }
+    .msg.err { border-color: var(--err-border); background: var(--err-bg); color: var(--err-ink); }
 
     .notes {
       padding: var(--s-3) var(--s-4);
       border-radius: var(--r-2);
       background: var(--surface-subtle);
-      border: 1px solid var(--border);
       color: var(--body);
       font-size: 13px;
       white-space: pre-wrap;
@@ -266,14 +299,14 @@
       cursor: pointer;
       display: grid;
       gap: var(--s-2);
-      transition: border-color .15s ease, background .15s ease;
+      transition: border-color .15s ease, background-color .15s ease;
     }
-    .drop:hover, .drop.over { border-color: var(--primary); background: #e6effc; }
+    .drop:hover, .drop.over { border-color: var(--primary); background: var(--drop-hover-bg); }
 
     .part-list { display: grid; gap: var(--s-2); }
     .part-row {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 136px auto;
+      grid-template-columns: minmax(0, 1fr) var(--offset-col) auto;
       gap: var(--s-2);
       align-items: center;
       padding: var(--s-3);
@@ -284,11 +317,11 @@
     .part-meta { min-width: 0; display: grid; gap: var(--s-1); }
     .part-meta strong { word-break: break-all; font-size: 14px; color: var(--ink); }
     .part-row input.offset { font-family: var(--mono); font-size: 13px; background: var(--surface); }
-    @media (max-width: 600px) { .part-row { grid-template-columns: 1fr; } }
+    @media (max-width: 600px) { .part-row { grid-template-columns: minmax(0, 1fr); } }
 
     .progress-box { display: grid; gap: var(--s-2); }
     .progress-bar { width: 100%; height: var(--s-2); border-radius: var(--r-full); background: var(--border); overflow: hidden; }
-    .progress-fill { height: 100%; width: 0%; background: var(--primary); transition: width .12s linear; }
+    .progress-fill { height: 100%; width: 0%; background: var(--primary); }
     .progress-stats {
       display: flex;
       justify-content: space-between;
@@ -316,7 +349,7 @@
     details.fold[open] summary::after { content: "收起"; }
     details.fold[open] summary { color: var(--ink); margin-bottom: var(--s-3); }
 
-    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--s-2); }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, minmax(0, 1fr))); gap: var(--s-2); }
     .chk {
       display: flex;
       align-items: flex-start;
@@ -324,7 +357,7 @@
       padding: var(--s-3);
       border: 1px solid var(--border);
       border-radius: var(--r-2);
-      background: var(--surface-subtle);
+      background: var(--surface);
       font-size: 13px;
       cursor: pointer;
     }
@@ -339,9 +372,9 @@
       max-height: 360px;
       overflow: auto;
       border-radius: var(--r-2);
-      background: #1f1e1b;
+      background: var(--console-bg);
       border: 1px solid var(--border);
-      color: #ece6da;
+      color: var(--console-ink);
       font-family: var(--mono);
       font-size: 12px;
       line-height: 1.55;
@@ -359,14 +392,19 @@
       font-size: 12px;
       color: var(--ink);
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      button, .btn-link, .drop { transition: none; }
+      button:active:not(:disabled), .btn-link:active { transform: none; }
+    }
   </style>
 </head>
 <body>
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="../" class="back-link">← 返回总览</a>
+      <a href="../" class="back-link">返回总览</a>
       <div class="row">
-        <span id="envBadge" class="tag">检测 Web Serial…</span>
+        <span id="envBadge" class="tag">检测 Web Serial</span>
         <span id="connBadge" class="tag">未连接设备</span>
       </div>
     </div>
@@ -375,7 +413,7 @@
   <main class="wrap">
     <section class="hero">
       <h1>ESP32 网页版高速烧录器</h1>
-      <p class="subtitle">免安装驱动与命令行 · 支持在线一键刷写完整出厂包（全新空白板）或单应用升级</p>
+      <p class="subtitle">免安装驱动与命令行，支持在线一键刷写完整出厂包（全新空白板）或单应用升级。</p>
     </section>
 
     <div id="browserWarn" class="msg err" hidden>
@@ -384,10 +422,7 @@
 
     <section class="card">
       <div class="step-head">
-        <div class="step-title">
-          <span class="step-num">1</span>
-          <h2>连接设备</h2>
-        </div>
+        <h2 class="step-title">1. 连接设备</h2>
         <div class="row">
           <button id="connectBtn" type="button">连接 ESP32 串口</button>
           <button id="disconnectBtn" type="button" class="secondary mini" disabled>断开连接</button>
@@ -408,7 +443,7 @@
             <div class="field">
               <label for="baudMode">串口速率策略</label>
               <select id="baudMode">
-                <option value="auto" selected>智能高速（USB-JTAG 921600 / UART 自动降档）</option>
+                <option value="auto" selected>智能高速（USB-JTAG 921600，UART 自动降档）</option>
                 <option value="921600">锁定 921600 bps（极速）</option>
                 <option value="460800">锁定 460800 bps（高兼容）</option>
                 <option value="230400">锁定 230400 bps（长线稳健）</option>
@@ -429,7 +464,7 @@
             <button id="eraseAllBtn" type="button" class="danger mini" disabled>整片擦除</button>
           </div>
 
-          <div class="notes">1. USB-Serial/JTAG 直连（ESP32-C3 / S3）：Windows 下切勿同时开启串口监视器或串口助手；若无法自动握手，按住 BOOT 键 → 点按 RST 键 → 松开 BOOT 键，再将上方策略改为 <code>no_reset</code> 后点击连接。
+          <div class="notes">1. USB-Serial/JTAG 直连（ESP32-C3 / S3）：Windows 下切勿同时开启串口监视器或串口助手；若无法自动握手，请按住 BOOT 键，点按 RST 键，再松开 BOOT 键，并将上方策略改为 <code>no_reset</code> 后点击连接。
 2. CH340 / CP210x 串口板：如使用长线或供电不足导致高速掉线，请保持「智能高速」，程序会在 921600 异常时自动降档至 460800 / 115200 重试。</div>
         </div>
       </details>
@@ -437,10 +472,7 @@
 
     <section class="card">
       <div class="step-head">
-        <div class="step-title">
-          <span class="step-num">2</span>
-          <h2>选择固件</h2>
-        </div>
+        <h2 class="step-title">2. 选择固件</h2>
         <div class="tabs" role="tablist">
           <button id="tabOnlineBtn" type="button" class="tab-btn active">在线项目固件</button>
           <button id="tabLocalBtn" type="button" class="tab-btn">本地 .bin 烧录</button>
@@ -451,7 +483,7 @@
         <div class="grid2">
           <div class="field">
             <label for="projSelect">项目</label>
-            <select id="projSelect"><option value="">读取中…</option></select>
+            <select id="projSelect"><option value="">读取中</option></select>
           </div>
           <div class="field">
             <label for="verSelect">版本（支持历史回退）</label>
@@ -460,9 +492,17 @@
           <div class="field">
             <label for="onlineMode">烧录包类型</label>
             <select id="onlineMode">
-              <option value="full">完整出厂包 (0x0 · 支持全新空白板)</option>
-              <option value="app">仅更新应用 (0x10000 · 保留配网与数据)</option>
+              <option value="full">完整出厂包 (0x0，支持全新空白板)</option>
+              <option value="app">仅更新应用 (0x10000，保留配网与数据)</option>
             </select>
+          </div>
+        </div>
+
+        <div id="onPreview" class="device-preview" hidden>
+          <img id="onCover" class="device-thumb" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="设备实物图">
+          <div class="device-meta">
+            <strong id="onTitle">--</strong>
+            <span id="onDesc" class="hint">--</span>
           </div>
         </div>
 
@@ -489,10 +529,10 @@
           <div class="hint">暂未添加本地文件。</div>
         </div>
 
-        <div class="row" style="justify-content:space-between;">
+        <div class="row row-between">
           <div class="hint">
-            分区参考：<code>jdi_096</code> boot <code>0x0</code> / pt <code>0x8000</code> / app0 <code>0x10000</code> / storage <code>0x3B0000</code>；
-            <code>mini_2812</code> app0 <code>0x10000</code> / storage <code>0x610000</code>
+            分区参考：<code>jdi_096</code> boot <code>0x0</code>，pt <code>0x8000</code>，app0 <code>0x10000</code>，storage <code>0x3B0000</code>；
+            <code>mini_2812</code> app0 <code>0x10000</code>，storage <code>0x610000</code>
           </div>
           <button id="clearFilesBtn" type="button" class="secondary mini">清空列表</button>
         </div>
@@ -501,10 +541,7 @@
 
     <section class="card">
       <div class="step-head">
-        <div class="step-title">
-          <span class="step-num">3</span>
-          <h2>开始烧录</h2>
-        </div>
+        <h2 class="step-title">3. 开始烧录</h2>
         <span id="flashStatusText" class="hint">就绪：支持先选固件后连接，或先连接再烧录</span>
       </div>
 
@@ -553,7 +590,7 @@
 
     <section class="card">
       <div class="step-head">
-        <h2 style="margin:0; font-size:16px;">烧录日志与串口监视器</h2>
+        <h2 class="log-heading">烧录日志与串口监视器</h2>
         <div class="tabs" role="tablist">
           <button id="tabLogBtn" type="button" class="tab-btn active">烧录日志</button>
           <button id="tabMonBtn" type="button" class="tab-btn">串口监视器</button>
@@ -561,7 +598,7 @@
       </div>
 
       <div id="logPane" class="pane-stack">
-        <div class="row" style="justify-content:flex-end;">
+        <div class="row row-end">
           <button id="copyLogBtn" type="button" class="secondary mini">复制日志</button>
           <button id="clearLogBtn" type="button" class="secondary mini">清空日志</button>
         </div>
@@ -571,7 +608,7 @@
 
       <div id="monPane" hidden class="pane-stack">
         <div class="row">
-          <select id="monBaud" style="width:140px;">
+          <select id="monBaud" class="baud-select">
             <option value="115200" selected>115200 bps</option>
             <option value="74880">74880 bps</option>
             <option value="460800">460800 bps</option>
@@ -589,6 +626,6 @@
     </section>
   </main>
 
-  <script type="module" src="./app.js?v=26121303"></script>
+  <script type="module" src="./app.js?v=26121304"></script>
 </body>
 </html>

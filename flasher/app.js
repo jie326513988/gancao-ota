@@ -38,6 +38,10 @@ const els = {
   projSelect: $('projSelect'),
   verSelect: $('verSelect'),
   onlineMode: $('onlineMode'),
+  onPreview: $('onPreview'),
+  onCover: $('onCover'),
+  onTitle: $('onTitle'),
+  onDesc: $('onDesc'),
   onChip: $('onChip'),
   onSize: $('onSize'),
   onSha: $('onSha'),
@@ -327,11 +331,15 @@ function getSelectedOnlineItem() {
   if (!m) return null;
   const ver = els.verSelect.value;
   const history = Array.isArray(m.history) ? m.history : [];
+  const projMeta = state.projects.find((p) => p.slug === slug);
   const item = history.find((h) => h.version === ver) || m;
   const sameAsTop = item.version === m.version;
   return {
     slug,
     project: m.project || slug,
+    title: (projMeta && projMeta.title) || m.title || m.project || slug,
+    description: m.description || (projMeta && projMeta.description) || '',
+    image: m.image || (projMeta && projMeta.image) || `../${encodeURIComponent(slug)}/cover.jpg`,
     chip: m.chip || '',
     version: item.version || m.version,
     url: item.url || m.url,
@@ -377,6 +385,33 @@ function applyDefaultOnlineMode(preferApp = false) {
   els.onlineMode.value = hasFull && !preferApp ? 'full' : 'app';
 }
 
+function updateOnlineCover(item) {
+  if (!els.onPreview || !els.onCover) return;
+  if (!item || !item.image) {
+    els.onPreview.hidden = true;
+    return;
+  }
+  const targetSrc = item.image;
+  if (els.onCover.dataset.src !== targetSrc) {
+    els.onPreview.hidden = true;
+    els.onCover.dataset.src = targetSrc;
+    els.onCover.onload = () => {
+      if (els.onCover.dataset.src === targetSrc) {
+        els.onPreview.hidden = false;
+      }
+    };
+    els.onCover.onerror = () => {
+      if (els.onCover.dataset.src === targetSrc) {
+        els.onPreview.hidden = true;
+      }
+    };
+    els.onCover.src = targetSrc;
+  }
+  els.onCover.alt = `${item.title || item.project} 实物图`;
+  if (els.onTitle) els.onTitle.textContent = item.title || item.project;
+  if (els.onDesc) els.onDesc.textContent = item.description || `${(item.chip || 'esp32').toUpperCase()} · ${item.slug}`;
+}
+
 function renderSelectedOnlineInfo() {
   const item = getSelectedOnlineItem();
   const fullOpt = els.onlineMode.querySelector('option[value="full"]');
@@ -385,6 +420,7 @@ function renderSelectedOnlineInfo() {
       fullOpt.disabled = true;
       fullOpt.textContent = '完整出厂包 0x0（当前版本未提供）';
     }
+    updateOnlineCover(null);
     els.onlineMode.value = 'app';
     els.onChip.textContent = '--';
     els.onSize.textContent = '--';
@@ -408,6 +444,7 @@ function renderSelectedOnlineInfo() {
   }
 
   const payload = getSelectedOnlinePayload(item);
+  updateOnlineCover(item);
   els.onChip.textContent = `${(item.chip || 'esp32').toUpperCase()} · ${item.project}`;
   els.onSize.textContent = fmtBytes(payload.size);
   els.onSha.textContent = payload.sha256 ? `${payload.sha256.slice(0, 14)}…` : '--';
