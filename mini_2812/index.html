@@ -3,456 +3,355 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7f9">
+  <meta name="theme-color" content="#f7f1e8">
   <title>甘草的开源OTA · 项目固件中心</title>
   <style>
     :root {
       color-scheme: light;
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --border: #e5e7eb;
-      --border-strong: #d1d5db;
-      --ink: #0f172a;
-      --body: #334155;
-      --muted: #64748b;
-      --primary: #2563eb;
-      --primary-hover: #1d4ed8;
-      --on-primary: #ffffff;
-      --ok-bg: #ecfdf5;
-      --ok-ink: #047857;
-      --ok-border: #a7f3d0;
-      --warn-bg: #fffbeb;
-      --warn-ink: #b45309;
-      --warn-border: #fde68a;
-      --err-bg: #fef2f2;
-      --err-ink: #b91c1c;
-      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --color-primary: #2a72de;
+      --color-on-primary: #ffffff;
+      --color-stone: #4a4741;
+      --color-on-stone: #ffffff;
+      --color-clay: #6b443d;
+      --color-gold: #af751b;
+      --color-gold-pale: #ddbe78;
+      --color-gold-deep: #684d07;
+      --color-forest: #224228;
+      --color-olive: #5c6f5d;
+      --color-sage-pale: #ced4b8;
+      --color-canvas: #f7f1e8;
+      --color-surface: #ffffff;
+      --color-surface-grey: #ececec;
+      --color-silver: #cccac7;
+      --color-ink-band-soft: #19191c;
+      --color-ink: #1c1b1a;
+      --color-ash: #838280;
+      --color-mute: #a8a5a0;
+      --color-on-dark: #ffffff;
+      --color-hairline: #e1dcd3;
+      --color-error: #e33a22;
+      --font-serif: "Editorial New", Georgia, "Noto Serif SC", "Songti SC", serif;
+      --font-sans: AkkuratLL, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --text-title: 32px;
+      --text-lead: 24px;
+      --text-ui: 14px;
+      --text-caption: 13px;
+      --text-eyebrow: 12px;
+      --leading-ui: 1.4;
+      --leading-caption: 1.4;
+      --leading-eyebrow: 1.2;
+      --leading-lead: 1.25;
+      --leading-button: 1;
+      --tracking-eyebrow: 1px;
+      --font-weight-heading: 300;
+      --font-weight-button: 600;
+      --font-weight-eyebrow: 700;
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --spacing-xxs: 4px;
+      --spacing-xs: 8px;
+      --spacing-sm: 12px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
     }
 
     * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
 
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
-      color: var(--body);
-      font-family: var(--sans);
-      font-size: 14px;
-      line-height: 1.6;
+      padding: var(--spacing-lg) var(--spacing-md) var(--spacing-xl);
+      background: var(--color-canvas);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: var(--text-ui);
+      line-height: var(--leading-ui);
       -webkit-font-smoothing: antialiased;
     }
 
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
-
-    .topbar-inner {
-      width: min(100%, 880px);
-      margin: 0 auto;
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .back-link {
-      color: var(--body);
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .back-link:hover { color: var(--primary); }
-
     .wrap {
-      width: min(100%, 880px);
+      width: min(100%, 680px);
       margin: 0 auto;
-      padding: 28px 20px 48px;
       display: grid;
-      gap: 24px;
+      gap: var(--spacing-lg);
     }
 
-    .hero {
+    .head {
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .hero h1 {
-      margin: 0;
-      color: var(--ink);
-      font-size: 28px;
-      font-weight: 700;
-      line-height: 1.25;
-      letter-spacing: -0.01em;
-    }
-
-    .subtitle {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 15px;
-    }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-      font-family: var(--mono);
-      background: var(--surface-subtle);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      white-space: nowrap;
-    }
-
-    .tag.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
-    .tag.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
-
-    button, .btn-link {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 9px 16px;
-      border-radius: 8px;
-      border: 1px solid transparent;
-      background: var(--primary);
-      color: var(--on-primary);
-      font-family: var(--sans);
-      font-size: 14px;
-      font-weight: 600;
-      line-height: 1.2;
-      cursor: pointer;
-      text-decoration: none;
-      transition: background .15s ease, border-color .15s ease, color .15s ease;
-    }
-
-    button:hover, .btn-link:hover { background: var(--primary-hover); }
-
-    button.secondary, .btn-link.secondary {
-      background: var(--surface);
-      color: var(--ink);
-      border-color: var(--border-strong);
-    }
-
-    button.secondary:hover, .btn-link.secondary:hover {
-      background: var(--surface-subtle);
-      border-color: var(--muted);
-    }
-
-    button.ghost, .btn-link.ghost {
-      background: transparent;
-      color: var(--muted);
-      border-color: transparent;
-      padding: 7px 10px;
-      font-size: 13px;
-      font-weight: 500;
-    }
-
-    button.ghost:hover, .btn-link.ghost:hover {
-      background: var(--surface-subtle);
-      color: var(--ink);
-    }
-
-    button.mini, .btn-link.mini {
-      padding: 6px 12px;
-      font-size: 13px;
-    }
-
-    button:disabled, .btn-link[aria-disabled="true"] {
-      opacity: .45;
-      pointer-events: none;
-      cursor: not-allowed;
-    }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 22px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
-      display: grid;
-      gap: 16px;
-    }
-
-    .latest-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+      gap: var(--spacing-sm);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 1px solid var(--color-hairline);
       flex-wrap: wrap;
     }
 
     .eyebrow {
       display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--primary);
-      margin-bottom: 4px;
+      margin-bottom: var(--spacing-xxs);
+      color: var(--color-stone);
+      font-size: var(--text-eyebrow);
+      font-weight: var(--font-weight-eyebrow);
+      letter-spacing: var(--tracking-eyebrow);
+      line-height: var(--leading-eyebrow);
+      text-transform: uppercase;
     }
 
-    .latest-head h2 {
+    h1 {
       margin: 0;
-      color: var(--ink);
-      font-size: 24px;
-      font-weight: 700;
-      line-height: 1.25;
-      font-family: var(--mono);
+      font-family: var(--font-serif);
+      font-size: var(--text-title);
+      font-weight: var(--font-weight-heading);
+      color: var(--color-ink);
     }
 
-    .notes-box {
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      color: var(--body);
-      font-size: 14px;
-      line-height: 1.6;
+    .subtitle {
+      margin: var(--spacing-xxs) 0 0;
+      color: var(--color-ash);
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--spacing-xxs) var(--spacing-sm);
+      border-radius: var(--radius-full);
+      font-size: var(--text-eyebrow);
+      font-weight: var(--font-weight-button);
+      background: var(--color-surface);
+      color: var(--color-stone);
+      border: 1px solid var(--color-hairline);
+      white-space: nowrap;
+    }
+
+    .tag.ok { background: var(--color-sage-pale); color: var(--color-forest); border-color: var(--color-olive); }
+    .tag.warn { background: var(--color-gold-pale); color: var(--color-gold-deep); border-color: var(--color-gold); }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-md);
+      box-shadow: 0 8px 28px rgba(28, 27, 26, .05);
+      display: grid;
+      gap: var(--spacing-md);
+    }
+
+    .card-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--spacing-xs);
+      padding-bottom: var(--spacing-sm);
+      border-bottom: 1px solid var(--color-hairline);
+    }
+
+    .kicker {
+      display: block;
+      font-size: var(--text-eyebrow);
+      font-weight: var(--font-weight-eyebrow);
+      letter-spacing: var(--tracking-eyebrow);
+      text-transform: uppercase;
+      color: var(--color-ash);
+      margin-bottom: var(--spacing-xxs);
+    }
+
+    .card-hd h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: var(--text-lead);
+      font-weight: var(--font-weight-heading);
+      line-height: var(--leading-lead);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--spacing-xs);
+    }
+
+    .stat {
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--spacing-sm);
+    }
+
+    .stat-k { color: var(--color-ash); font-size: var(--text-eyebrow); margin-bottom: var(--spacing-xxs); }
+    .stat-v { font-size: var(--text-ui); font-weight: var(--font-weight-button); font-variant-numeric: tabular-nums; word-break: break-all; }
+
+    .notes {
+      padding: var(--spacing-sm);
+      border-radius: var(--radius-md);
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      color: var(--color-stone);
+      font-size: var(--text-caption);
       white-space: pre-wrap;
       word-break: break-word;
     }
 
-    .meta-strip {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 20px;
-      padding: 12px 0;
-      border-top: 1px solid var(--border);
-      border-bottom: 1px solid var(--border);
-      font-size: 13px;
-      color: var(--muted);
+    .row { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); align-items: center; }
+
+    button, .btn-link {
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: 1px solid transparent;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-ui);
+      font-weight: var(--font-weight-button);
+      line-height: var(--leading-button);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .meta-strip strong {
-      color: var(--ink);
-      font-weight: 600;
-      font-family: var(--mono);
+    button.secondary, .btn-link.secondary {
+      background: var(--color-canvas);
+      color: var(--color-stone);
+      border-color: var(--color-stone);
     }
+
+    button.mini, .btn-link.mini {
+      padding: var(--spacing-xs) var(--spacing-sm);
+      font-size: var(--text-caption);
+    }
+
+    button:disabled, .btn-link[aria-disabled="true"] { opacity: .45; pointer-events: none; cursor: not-allowed; }
 
     .msg {
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--ok-ink);
-      color: var(--body);
-      font-size: 13px;
+      padding: var(--spacing-sm);
+      border: 1px solid var(--color-hairline);
+      border-left: 4px solid var(--color-olive);
+      border-radius: var(--radius-md);
+      background: var(--color-canvas);
+      font-size: var(--text-caption);
       word-break: break-word;
     }
 
-    .msg.err {
-      border-left-color: var(--err-ink);
-      background: var(--err-bg);
-      color: var(--err-ink);
-    }
+    .msg.err { border-left-color: var(--color-error); background: #fdf2f0; color: var(--color-clay); }
 
-    .section-title {
-      margin: 0;
-      color: var(--ink);
-      font-size: 18px;
-      font-weight: 600;
-    }
+    .list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--spacing-xs); }
 
-    .hist-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-    }
-
-    .hist-list li {
+    .list li {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
-      padding: 12px 0;
-      border-bottom: 1px solid var(--border);
+      gap: var(--spacing-sm);
+      padding: var(--spacing-sm);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-md);
+      background: var(--color-canvas);
       flex-wrap: wrap;
     }
 
-    .hist-list li:first-child { padding-top: 2px; }
-    .hist-list li:last-child { border-bottom: none; padding-bottom: 2px; }
-
-    .hist-meta {
-      display: grid;
-      gap: 2px;
-      min-width: 0;
-      flex: 1 1 280px;
-    }
-
-    .hist-top {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .hist-ver {
-      font-family: var(--mono);
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .hist-info {
-      font-size: 12px;
-      color: var(--muted);
-      font-family: var(--mono);
-    }
-
-    .hist-note {
-      font-size: 13px;
-      color: var(--body);
-      word-break: break-word;
-    }
-
-    .methods-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 760px) {
-      .methods-grid { grid-template-columns: 1fr; }
-    }
-
-    .method-card {
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 14px;
-      display: grid;
-      gap: 6px;
-      align-content: start;
-    }
-
-    .method-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--primary);
-      font-family: var(--mono);
-    }
-
-    .method-card h3 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .method-card p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
+    .hist-meta { display: grid; gap: var(--spacing-xxs); min-width: 0; flex: 1 1 260px; }
+    .hint { color: var(--color-ash); font-size: var(--text-caption); line-height: var(--leading-caption); }
 
     code {
-      padding: 1px 5px;
-      border-radius: 4px;
-      background: var(--surface-subtle);
-      border: 1px solid var(--border);
-      font-family: var(--mono);
-      font-size: 12px;
-      color: var(--ink);
+      padding: 0 var(--spacing-xxs);
+      border-radius: var(--radius-xs);
+      background: var(--color-surface-grey);
+      border: 1px solid var(--color-hairline);
+      font-size: var(--text-caption);
+      color: var(--color-clay);
       word-break: break-all;
     }
 
-    .hint { color: var(--muted); font-size: 13px; }
+    .spotlight {
+      padding: var(--spacing-md);
+      border-radius: var(--radius-md);
+      background: var(--color-ink-band-soft);
+      color: var(--color-on-dark);
+      display: grid;
+      gap: var(--spacing-xs);
+    }
+
+    .spotlight .hint { color: var(--color-mute); }
   </style>
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a href="../" class="back-link">← 返回总览</a>
-      <div class="row">
-        <a id="topFlasherLink" href="../flasher/" class="btn-link secondary mini">⚡ 网页烧录器</a>
-        <span id="hubBadge" class="tag">读取中…</span>
-      </div>
-    </div>
-  </header>
-
   <main class="wrap">
-    <section class="hero">
+    <div class="row">
+      <a href="../" class="btn-link secondary mini">← 返回 甘草的开源OTA 总览</a>
+      <a id="topFlasherLink" href="../flasher/" class="btn-link mini">⚡ 网页烧录器</a>
+    </div>
+
+    <header class="head">
       <div>
+        <span class="eyebrow">甘草的开源OTA · PROJECT FIRMWARE</span>
         <h1 id="projHeading">项目固件中心</h1>
-        <p id="projSub" class="subtitle">公开编译产物分发站 · 自动校验 SHA-256 摘要</p>
+        <p id="projSub" class="subtitle">公开编译产物分发站 · 仅发布 .bin 与 manifest.json</p>
       </div>
-      <button id="refreshBtn" type="button" class="ghost mini">刷新清单</button>
-    </section>
+      <span id="hubBadge" class="tag">读取中…</span>
+    </header>
 
     <section class="card">
-      <div class="latest-head">
+      <div class="card-hd">
         <div>
-          <span class="eyebrow">最新可用版本</span>
+          <span class="kicker">01 · LATEST FIRMWARE</span>
           <h2 id="latestVer">正在读取 manifest.json…</h2>
         </div>
-        <span id="latestTarget" class="tag">--</span>
+        <button id="refreshBtn" type="button" class="secondary mini">刷新</button>
       </div>
 
-      <div id="latestNotes" class="notes-box" hidden></div>
-
-      <div class="meta-strip">
-        <span>体积 <strong id="latestSize">--</strong></span>
-        <span>发布 <strong id="latestDate">--</strong></span>
-        <span>SHA-256 <strong id="latestSha">--</strong></span>
+      <div class="stats">
+        <div class="stat"><div class="stat-k">目标芯片 / 项目</div><div id="latestTarget" class="stat-v">--</div></div>
+        <div class="stat"><div class="stat-k">固件体积</div><div id="latestSize" class="stat-v">--</div></div>
+        <div class="stat"><div class="stat-k">发布时间</div><div id="latestDate" class="stat-v">--</div></div>
+        <div class="stat"><div class="stat-k">SHA-256 摘要</div><div id="latestSha" class="stat-v">--</div></div>
       </div>
+
+      <div id="latestNotes" class="notes" hidden></div>
 
       <div class="row">
         <a id="usbFlashLink" href="../flasher/" class="btn-link" aria-disabled="true">⚡ 网页 USB 烧录</a>
-        <button id="downloadBtn" type="button" class="secondary" disabled>下载最新 .bin</button>
-        <button id="copyManifestBtn" type="button" class="ghost">复制 Manifest 地址</button>
+        <button id="downloadBtn" type="button" class="secondary" disabled>校验并下载最新 .bin</button>
+        <button id="copyManifestBtn" type="button" class="secondary mini">复制 Manifest 地址</button>
       </div>
 
-      <div id="hubMsg" class="msg" hidden></div>
+      <div id="hubMsg" class="msg">提示：下载与网页烧录均会在浏览器内自动校验 SHA-256，与清单一致后再保存或写入芯片。</div>
     </section>
 
     <section class="card">
-      <h2 class="section-title">历史版本</h2>
-      <ul id="historyList" class="hist-list">
+      <div class="card-hd">
+        <div>
+          <span class="kicker">02 · UPGRADE & FLASH METHODS</span>
+          <h2>三种固件升级与烧录方式</h2>
+        </div>
+      </div>
+      <div class="spotlight">
+        <strong>方式 A：设备直连在线升级（推荐，设备已配网时）</strong>
+        <div class="hint">进入设备「配网」页或连上路由器后打开设备控制台，在「状态 → 无线固件升级」点击「检查云端更新 → 设备直连升级 (方式A)」，设备会直接通过 HTTPS 拉取此站点的最新固件并自动重启（带启动失败自动回滚保护）。</div>
+      </div>
+      <div class="notes">
+        <strong>方式 B：手机 / 电脑浏览器中转或离线无线刷入（设备无外网时）</strong><br>
+        1. 若手机有蜂窝网络且连着设备热点，可直接打开设备控制台 <code>http://192.168.4.1/</code> 点击「检查云端更新 → 浏览器中转 (方式B)」；<br>
+        2. 若处于纯离线热点，先在本页点击「校验并下载最新 .bin」保存固件，再连接设备热点打开 <code>http://192.168.4.1/</code> 选择本地 <code>.bin</code> 一键无线刷入。<br><br>
+        <strong>方式 C：网页版 ESP32 USB 串口烧录器（救砖 / 重刷 / 首次烧录）</strong><br>
+        桌面 Chrome / Edge 连接 USB 后点击本页「⚡ 网页 USB 烧录」，即可直接把选中版本写入 <code>0x10000</code>（默认同步重置 <code>otadata 0xE000</code>）；若为全新空白芯片，请在烧录器「本地 .bin 烧录」中刷入整包 <code>*_full.bin</code>（<code>0x0</code>）。
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div>
+          <span class="kicker">03 · RELEASE HISTORY</span>
+          <h2>历史版本（支持回滚 / USB 重刷）</h2>
+        </div>
+      </div>
+      <ul id="historyList" class="list">
         <li class="hint">正在加载历史版本…</li>
       </ul>
-    </section>
-
-    <section class="card">
-      <h2 class="section-title">三种升级与烧录方式</h2>
-      <div class="methods-grid">
-        <article class="method-card">
-          <span class="method-label">方式 A · 推荐</span>
-          <h3>设备直连在线升级</h3>
-          <p>设备已配网时，打开控制台「状态 → 无线固件升级」，点击方式 A 自动拉取更新并带失败回滚保护。</p>
-        </article>
-        <article class="method-card">
-          <span class="method-label">方式 B · 无外网</span>
-          <h3>浏览器中转无线刷入</h3>
-          <p>下载校验后的 <code>.bin</code>，连接设备热点 <code>192.168.4.1</code>，使用方式 B 或本地文件无线推送。</p>
-        </article>
-        <article class="method-card">
-          <span class="method-label">方式 C · USB 救砖</span>
-          <h3>网页 USB 串口烧录</h3>
-          <p>Chrome / Edge 连线点击「网页 USB 烧录」写入 <code>0x10000</code>；全新空白芯片请刷整包 <code>*_full.bin</code>（<code>0x0</code>）。</p>
-        </article>
-      </div>
     </section>
   </main>
 
@@ -498,13 +397,7 @@
       return (n / 1048576).toFixed(2) + ' MB';
     }
 
-    function fmtDate(iso) {
-      if (!iso) return '--';
-      return iso.replace('T', ' ').replace('Z', ' UTC');
-    }
-
     function setHubMsg(text, isErr = false) {
-      hubMsg.hidden = !text;
       hubMsg.textContent = text;
       hubMsg.classList.toggle('err', isErr);
     }
@@ -535,7 +428,7 @@
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-        setHubMsg(`SHA-256 校验通过，已保存 ${prefix}-${item.version}.bin（${fmtBytes(buf.byteLength)}）。`);
+        setHubMsg(`校验通过，已开始保存 ${prefix}-${item.version}.bin（${fmtBytes(buf.byteLength)}）。`);
       } catch (err) {
         setHubMsg('下载或校验失败: ' + String(err.message || err), true);
       }
@@ -554,37 +447,26 @@
         const li = document.createElement('li');
         const left = document.createElement('div');
         left.className = 'hist-meta';
-
-        const top = document.createElement('div');
-        top.className = 'hist-top';
-        const ver = document.createElement('span');
-        ver.className = 'hist-ver';
-        ver.textContent = `v${it.version}`;
-        const info = document.createElement('span');
-        info.className = 'hist-info';
-        info.textContent = `${fmtBytes(it.size || 0)} · ${fmtDate(it.published_at)}`;
-        top.append(ver, info);
-        left.appendChild(top);
-
-        if (it.notes) {
-          const note = document.createElement('div');
-          note.className = 'hist-note';
-          note.textContent = it.notes;
-          left.appendChild(note);
-        }
+        const title = document.createElement('strong');
+        title.textContent = `v${it.version} · ${fmtBytes(it.size || 0)}`;
+        const sub = document.createElement('span');
+        sub.className = 'hint';
+        const pub = it.published_at ? it.published_at.replace('T', ' ').replace('Z', ' UTC') : '--';
+        sub.textContent = `${pub}${it.notes ? ' · ' + it.notes : ''}`;
+        left.append(title, sub);
 
         const actions = document.createElement('div');
         actions.className = 'row';
 
         const flashA = document.createElement('a');
-        flashA.className = 'btn-link secondary mini';
+        flashA.className = 'btn-link mini';
         flashA.href = flasherUrl(slug, it.version);
         flashA.textContent = '网页烧录';
 
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'ghost mini';
-        btn.textContent = '下载';
+        btn.className = 'secondary mini';
+        btn.textContent = '下载 .bin';
         btn.addEventListener('click', () => downloadWithVerify(it, projName));
 
         actions.append(flashA, btn);
@@ -610,15 +492,15 @@
         usbFlashLink.href = flasherUrl(slug, m.version || '');
         usbFlashLink.setAttribute('aria-disabled', m.url ? 'false' : 'true');
         hubBadge.className = 'tag ok';
-        hubBadge.textContent = `最新 v${m.version}`;
-        latestVer.textContent = `v${m.version}`;
+        hubBadge.textContent = `最新 ${m.version}`;
+        latestVer.textContent = `版本 ${m.version}`;
         latestTarget.textContent = `${proj} · ${(m.chip || 'esp32').toUpperCase()}`;
         latestSize.textContent = fmtBytes(m.size || 0);
-        latestDate.textContent = fmtDate(m.published_at);
+        latestDate.textContent = m.published_at ? m.published_at.replace('T', ' ').replace('Z', ' UTC') : '--';
         latestSha.textContent = m.sha256 ? (m.sha256.slice(0, 16) + '…') : '--';
         if (m.notes) {
           latestNotes.hidden = false;
-          latestNotes.textContent = m.notes;
+          latestNotes.textContent = '更新说明：' + m.notes;
         } else {
           latestNotes.hidden = true;
         }
@@ -626,7 +508,7 @@
         renderHistory(m.history || [], proj, slug);
       } catch (err) {
         hubBadge.className = 'tag warn';
-        hubBadge.textContent = '读取失败';
+        hubBadge.textContent = '未发布或读取失败';
         latestVer.textContent = '暂未读取到 manifest.json';
         setHubMsg('读取 ./manifest.json 失败：' + String(err.message || err), true);
       }
