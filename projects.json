@@ -1,5 +1,26 @@
 {
   "site_title": "甘草酸不酸的OTA",
-  "updated_at": "",
-  "projects": []
+  "updated_at": "2026-12-13T06:45:23Z",
+  "projects": [
+    {
+      "slug": "mini_2812",
+      "project": "mini_2812",
+      "title": "迷你幻彩点阵 16×16",
+      "description": "ESP32-S3 16x16 像素灯板",
+      "chip": "esp32s3",
+      "version": "26121305",
+      "size": 1965584,
+      "sha256": "2119f5cdcb3f351c7105fe9f9831b02a7a707706ede23d2abe01b3f7464a2bc8",
+      "published_at": "2026-12-13T06:45:23Z",
+      "notes": "修复 Wi-Fi 启动时重复调用 esp_wifi_connect 的报错日志",
+      "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121305.bin",
+      "manifest_url": "https://jie326513988.github.io/gancao-ota/mini_2812/manifest.json",
+      "page_url": "https://jie326513988.github.io/gancao-ota/mini_2812/",
+      "hardware_url": "https://oshwhub.com/jie326513988/mi-ni-dian-zhen-ws2812",
+      "hardware_summary": "基于 ESP32-S3（16MB Flash）与 16×16 WS2812 全彩点阵，原理图、PCB 与外壳资料均开源在立创开源广场。",
+      "full_url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121305-full.bin",
+      "full_size": 2031120,
+      "full_sha256": "3bb645956a090fadfa3a6c5624bedc6b57b02c698877afe2ba5de960256322c7"
+    }
+  ]
 }
