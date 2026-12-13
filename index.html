@@ -25,6 +25,9 @@
       --accent: #1d4ed8;
       --accent-bg: #e6effc;
       --accent-border: #bfd4f8;
+      --hw-bg: #b84a14;
+      --hw-hover: #9a3c0e;
+      --hw-ink: #fffaf5;
       --ok-bg: #e5f2e8;
       --ok-ink: #1e603a;
       --ok-border: #b6d9bf;
@@ -179,6 +182,13 @@
       background: var(--surface-hover);
       border-color: var(--muted);
     }
+
+    .btn-link.hw {
+      background: var(--hw-bg);
+      color: var(--hw-ink);
+      border-color: var(--hw-hover);
+    }
+    .btn-link.hw:hover { background: var(--hw-hover); }
 
     button.ghost, .btn-link.ghost {
       background: transparent;
@@ -630,16 +640,17 @@
           }
         });
 
-        row.append(enterLink, flashLink, dlBtn, copyBtn);
+        row.append(enterLink, flashLink);
         if (p.hardware_url) {
           const hwLink = document.createElement('a');
-          hwLink.className = 'btn-link ghost';
+          hwLink.className = 'btn-link hw';
           hwLink.href = p.hardware_url;
           hwLink.target = '_blank';
           hwLink.rel = 'noopener noreferrer';
-          hwLink.textContent = '开源硬件';
+          hwLink.textContent = '立创开源硬件';
           row.appendChild(hwLink);
         }
+        row.append(dlBtn, copyBtn);
         body.appendChild(row);
         card.appendChild(body);
         projectGrid.appendChild(card);

@@ -25,6 +25,9 @@
       --accent: #1d4ed8;
       --accent-bg: #e6effc;
       --accent-border: #bfd4f8;
+      --hw-bg: #b84a14;
+      --hw-hover: #9a3c0e;
+      --hw-ink: #fffaf5;
       --ok-bg: #e5f2e8;
       --ok-ink: #1e603a;
       --ok-border: #b6d9bf;
@@ -187,6 +190,13 @@
       border-color: var(--border-strong);
     }
     button.secondary:hover, .btn-link.secondary:hover { background: var(--surface-hover); border-color: var(--muted); }
+
+    .btn-link.hw {
+      background: var(--hw-bg);
+      color: var(--hw-ink);
+      border-color: var(--hw-hover);
+    }
+    .btn-link.hw:hover { background: var(--hw-hover); }
 
     button.ghost, .btn-link.ghost {
       background: transparent;
@@ -392,7 +402,7 @@
       </div>
       <p id="hwSummary" class="hw-summary"></p>
       <div class="row">
-        <a id="hwLink" class="btn-link secondary" href="https://oshwhub.com/" target="_blank" rel="noopener noreferrer">前往立创开源广场查看原理图与 PCB</a>
+        <a id="hwLink" class="btn-link hw" href="https://oshwhub.com/" target="_blank" rel="noopener noreferrer">前往立创开源广场查看原理图与 PCB</a>
       </div>
     </section>
 

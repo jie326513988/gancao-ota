@@ -23,6 +23,9 @@
       --primary-hover: #1d4ed8;
       --on-primary: #f8faff;
       --accent: #1d4ed8;
+      --hw-bg: #b84a14;
+      --hw-hover: #9a3c0e;
+      --hw-ink: #fffaf5;
       --ok-bg: #e5f2e8;
       --ok-ink: #1e603a;
       --ok-border: #b6d9bf;
@@ -193,6 +196,8 @@
     button:active:not(:disabled), .btn-link:active { transform: translateY(1px); }
     button.secondary, .btn-link.secondary { background: var(--surface-subtle); color: var(--ink); border-color: var(--border-strong); }
     button.secondary:hover, .btn-link.secondary:hover { background: var(--surface-hover); border-color: var(--muted); }
+    .btn-link.hw { background: var(--hw-bg); color: var(--hw-ink); border-color: var(--hw-hover); }
+    .btn-link.hw:hover { background: var(--hw-hover); }
     button.danger { background: var(--err-bg); color: var(--err-ink); border-color: var(--err-border); }
     button.danger:hover { background: var(--err-hover); }
     button.mini, .btn-link.mini { padding: var(--s-1) var(--s-3); font-size: 13px; }
@@ -219,14 +224,7 @@
     }
     .device-meta { display: grid; gap: var(--s-1); min-width: 0; }
     .device-meta strong { color: var(--ink); font-size: 14px; }
-    .hw-inline-link {
-      color: var(--accent);
-      font-size: 13px;
-      font-weight: 600;
-      text-decoration: none;
-      justify-self: start;
-    }
-    .hw-inline-link:hover { text-decoration: underline; }
+    .device-meta .btn-link { justify-self: start; margin-top: var(--s-1); }
 
     .meta-strip {
       display: flex;
@@ -511,7 +509,7 @@
           <div class="device-meta">
             <strong id="onTitle">--</strong>
             <span id="onDesc" class="hint">--</span>
-            <a id="onHwLink" class="hw-inline-link" href="https://oshwhub.com/" target="_blank" rel="noopener noreferrer" hidden>前往立创开源广场查看原理图与 PCB</a>
+            <a id="onHwLink" class="btn-link hw mini" href="https://oshwhub.com/" target="_blank" rel="noopener noreferrer" hidden>立创开源硬件</a>
           </div>
         </div>
 
