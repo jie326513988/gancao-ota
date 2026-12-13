@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5efe2">
-  <meta name="description" content="甘草的开源OTA 项目固件中心，查看最新固件与历史版本，支持设备无线 OTA 与网页 USB 串口烧录。">
-  <title>甘草的开源OTA：项目固件中心</title>
+  <meta name="description" content="甘草酸不酸的OTA 项目固件中心，查看最新固件与历史版本，支持设备无线 OTA 与网页 USB 串口烧录。">
+  <title>甘草酸不酸的OTA：项目固件中心</title>
   <style>
     /* Hallmark · warm-paper · 8px grid · project firmware hub */
     :root {
@@ -575,7 +575,7 @@
         latestManifest = m;
         const proj = m.project || m.slug || 'firmware';
         const slug = inferSlug(m);
-        document.title = `甘草的开源OTA：${proj}`;
+        document.title = `甘草酸不酸的OTA：${proj}`;
         projHeading.textContent = `${proj} 固件中心`;
         if (m.description) projSub.textContent = m.description;
         if (m.image) loadCoverImage(m.image);

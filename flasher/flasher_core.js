@@ -1,4 +1,4 @@
-// Pure helper module for 甘草的开源OTA Web Serial ESP32 Flasher (zero DOM dependencies).
+// Pure helper module for 甘草酸不酸的OTA Web Serial ESP32 Flasher (zero DOM dependencies).
 
 export const ESP_CHIP_ID_MAP = Object.freeze({
   0: 'esp32',

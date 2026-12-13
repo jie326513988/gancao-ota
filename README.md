@@ -1,4 +1,4 @@
-# 甘草的开源OTA · 多项目固件分发中心
+# 甘草酸不酸的OTA · 多项目固件分发中心
 
 基于 GitHub Pages 的多项目统一固件分发、版本管理与 Web Serial 网页烧录中心（仅存放编译产物 `.bin`、`manifest.json`、`projects.json` 与静态前端页面，不含工程源码）。
 
