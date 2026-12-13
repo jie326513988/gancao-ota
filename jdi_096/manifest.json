@@ -28,5 +28,8 @@
       "full_sha256": "6c5af26f0d012a1c09bb24850be237c21f4434c6846808b780856bd1c8497fe2"
     }
   ],
-  "description": "ESP32-C3 0.96寸 JDI 反射屏挂件"
+  "title": "赛博挂坠",
+  "description": "ESP32-C3 0.96寸 JDI 反射屏挂件",
+  "hardware_url": "https://oshwhub.com/jie326513988/cyber-pendant",
+  "hardware_summary": "基于 ESP32-C3（4MB Flash）、0.96 寸 JDI 低功耗反射屏与侧边拨轮，原理图、PCB 与外壳资料均开源在立创开源广场。"
 }

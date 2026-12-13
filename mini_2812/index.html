@@ -272,6 +272,14 @@
     }
     .section-title { margin: 0; font-size: 18px; font-weight: 600; }
     .section-sub { color: var(--muted); font-size: 13px; }
+    .hw-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--s-3);
+      flex-wrap: wrap;
+    }
+    .hw-summary { margin: 0; color: var(--body); font-size: 14px; line-height: 1.6; }
 
     .hist-list { list-style: none; margin: 0; padding: 0; display: grid; }
     .hist-list li {
@@ -377,6 +385,17 @@
       <div id="hubMsg" class="msg" hidden></div>
     </section>
 
+    <section id="hwCard" class="card" hidden>
+      <div class="hw-head">
+        <h2 class="section-title">开源硬件介绍</h2>
+        <span class="tag">立创开源广场</span>
+      </div>
+      <p id="hwSummary" class="hw-summary"></p>
+      <div class="row">
+        <a id="hwLink" class="btn-link secondary" href="https://oshwhub.com/" target="_blank" rel="noopener noreferrer">前往立创开源广场查看原理图与 PCB</a>
+      </div>
+    </section>
+
     <section class="card">
       <h2 class="section-title">历史版本</h2>
       <ul id="historyList" class="hist-list">
@@ -425,6 +444,9 @@
     const copyManifestBtn = $('copyManifestBtn');
     const refreshBtn = $('refreshBtn');
     const hubMsg = $('hubMsg');
+    const hwCard = $('hwCard');
+    const hwSummary = $('hwSummary');
+    const hwLink = $('hwLink');
     const historyList = $('historyList');
 
     let latestManifest = null;
@@ -574,11 +596,22 @@
         const m = await res.json();
         latestManifest = m;
         const proj = m.project || m.slug || 'firmware';
+        const displayTitle = m.title || proj;
         const slug = inferSlug(m);
-        document.title = `甘草酸不酸的OTA：${proj}`;
-        projHeading.textContent = `${proj} 固件中心`;
+        document.title = `甘草酸不酸的OTA：${displayTitle}`;
+        projHeading.textContent = `${displayTitle} 固件中心`;
         if (m.description) projSub.textContent = m.description;
         if (m.image) loadCoverImage(m.image);
+        if (hwCard && (m.hardware_url || m.hardware_summary)) {
+          if (hwSummary) hwSummary.textContent = m.hardware_summary || m.description || '';
+          if (hwLink) {
+            hwLink.hidden = !m.hardware_url;
+            if (m.hardware_url) hwLink.href = m.hardware_url;
+          }
+          hwCard.hidden = false;
+        } else if (hwCard) {
+          hwCard.hidden = true;
+        }
         topFlasherLink.href = flasherUrl(slug, '');
         usbFlashLink.href = flasherUrl(slug, m.version || '');
         usbFlashLink.setAttribute('aria-disabled', m.url ? 'false' : 'true');

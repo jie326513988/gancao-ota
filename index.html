@@ -556,10 +556,10 @@
         }
         titleWrap.appendChild(titleRow);
 
-        if (p.description) {
+        if (p.hardware_summary || p.description) {
           const desc = document.createElement('p');
           desc.className = 'proj-desc';
-          desc.textContent = p.description;
+          desc.textContent = p.hardware_summary || p.description;
           titleWrap.appendChild(desc);
         }
 
@@ -628,6 +628,15 @@
         });
 
         row.append(enterLink, flashLink, dlBtn, copyBtn);
+        if (p.hardware_url) {
+          const hwLink = document.createElement('a');
+          hwLink.className = 'btn-link ghost';
+          hwLink.href = p.hardware_url;
+          hwLink.target = '_blank';
+          hwLink.rel = 'noopener noreferrer';
+          hwLink.textContent = '开源硬件';
+          row.appendChild(hwLink);
+        }
         body.appendChild(row);
         card.appendChild(body);
         projectGrid.appendChild(card);

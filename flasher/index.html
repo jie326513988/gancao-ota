@@ -219,6 +219,14 @@
     }
     .device-meta { display: grid; gap: var(--s-1); min-width: 0; }
     .device-meta strong { color: var(--ink); font-size: 14px; }
+    .hw-inline-link {
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      justify-self: start;
+    }
+    .hw-inline-link:hover { text-decoration: underline; }
 
     .meta-strip {
       display: flex;
@@ -503,6 +511,7 @@
           <div class="device-meta">
             <strong id="onTitle">--</strong>
             <span id="onDesc" class="hint">--</span>
+            <a id="onHwLink" class="hw-inline-link" href="https://oshwhub.com/" target="_blank" rel="noopener noreferrer" hidden>前往立创开源广场查看原理图与 PCB</a>
           </div>
         </div>
 
@@ -626,6 +635,6 @@
     </section>
   </main>
 
-  <script type="module" src="./app.js?v=26121304"></script>
+  <script type="module" src="./app.js?v=26121305"></script>
 </body>
 </html>

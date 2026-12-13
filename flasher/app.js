@@ -42,6 +42,7 @@ const els = {
   onCover: $('onCover'),
   onTitle: $('onTitle'),
   onDesc: $('onDesc'),
+  onHwLink: $('onHwLink'),
   onChip: $('onChip'),
   onSize: $('onSize'),
   onSha: $('onSha'),
@@ -339,6 +340,8 @@ function getSelectedOnlineItem() {
     project: m.project || slug,
     title: (projMeta && projMeta.title) || m.title || m.project || slug,
     description: m.description || (projMeta && projMeta.description) || '',
+    hardwareUrl: m.hardware_url || (projMeta && projMeta.hardware_url) || '',
+    hardwareSummary: m.hardware_summary || (projMeta && projMeta.hardware_summary) || '',
     image: m.image || (projMeta && projMeta.image) || `../${encodeURIComponent(slug)}/cover.jpg`,
     chip: m.chip || '',
     version: item.version || m.version,
@@ -409,7 +412,15 @@ function updateOnlineCover(item) {
   }
   els.onCover.alt = `${item.title || item.project} 实物图`;
   if (els.onTitle) els.onTitle.textContent = item.title || item.project;
-  if (els.onDesc) els.onDesc.textContent = item.description || `${(item.chip || 'esp32').toUpperCase()} · ${item.slug}`;
+  if (els.onDesc) els.onDesc.textContent = item.hardwareSummary || item.description || `${(item.chip || 'esp32').toUpperCase()} (${item.slug})`;
+  if (els.onHwLink) {
+    if (item.hardwareUrl) {
+      els.onHwLink.href = item.hardwareUrl;
+      els.onHwLink.hidden = false;
+    } else {
+      els.onHwLink.hidden = true;
+    }
+  }
 }
 
 function renderSelectedOnlineInfo() {

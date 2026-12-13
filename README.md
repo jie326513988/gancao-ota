@@ -6,12 +6,14 @@
 
 - **多项目总览页**：<https://jie326513988.github.io/gancao-ota/>
 - **ESP32 网页版高速烧录器（USB 直连）**：<https://jie326513988.github.io/gancao-ota/flasher/>
-- **`jdi_096`（JDI 0.96 挂件 · ESP32-C3）**
+- **`jdi_096`（赛博挂坠 · ESP32-C3）**
   - 项目页：<https://jie326513988.github.io/gancao-ota/jdi_096/>
   - 清单：`https://jie326513988.github.io/gancao-ota/jdi_096/manifest.json`
-- **`mini_2812`（16x16 像素灯板 · ESP32-S3）**
+  - 立创开源硬件：<https://oshwhub.com/jie326513988/cyber-pendant>
+- **`mini_2812`（迷你幻彩点阵 16×16 · ESP32-S3）**
   - 项目页：<https://jie326513988.github.io/gancao-ota/mini_2812/>
   - 清单：`https://jie326513988.github.io/gancao-ota/mini_2812/manifest.json`
+  - 立创开源硬件：<https://oshwhub.com/jie326513988/mi-ni-dian-zhen-ws2812>
 
 ## 已接入项目对比
 
