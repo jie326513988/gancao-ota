@@ -477,6 +477,14 @@ function renderSelectedOnlineInfo() {
   }
 }
 
+function fmtLocalDateTime(iso) {
+  if (!iso) return '';
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
 async function onProjectChange(preferredVer = '') {
   const slug = els.projSelect.value;
   if (!slug) return;
@@ -503,7 +511,8 @@ async function onProjectChange(preferredVer = '') {
     const opt = document.createElement('option');
     opt.value = it.version;
     const tag = idx === 0 ? ' [最新]' : '';
-    const dt = it.published_at ? ` · ${it.published_at.slice(0, 10)}` : '';
+    const localDt = fmtLocalDateTime(it.published_at);
+    const dt = localDt ? ` · ${localDt}` : '';
     opt.textContent = `v${it.version}${tag}${dt} (${fmtBytes(it.size || 0)})`;
     els.verSelect.appendChild(opt);
   });
