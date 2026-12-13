@@ -1,0 +1,542 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f1e8">
+  <title>甘草的开源OTA · 项目固件中心</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --color-primary: #2a72de;
+      --color-on-primary: #ffffff;
+      --color-stone: #4a4741;
+      --color-on-stone: #ffffff;
+      --color-clay: #6b443d;
+      --color-gold: #af751b;
+      --color-gold-pale: #ddbe78;
+      --color-gold-deep: #684d07;
+      --color-forest: #224228;
+      --color-olive: #5c6f5d;
+      --color-sage-pale: #ced4b8;
+      --color-canvas: #f7f1e8;
+      --color-surface: #ffffff;
+      --color-surface-grey: #ececec;
+      --color-silver: #cccac7;
+      --color-ink-band-soft: #19191c;
+      --color-ink: #1c1b1a;
+      --color-ash: #838280;
+      --color-mute: #a8a5a0;
+      --color-on-dark: #ffffff;
+      --color-hairline: #e1dcd3;
+      --color-error: #e33a22;
+      --font-serif: "Editorial New", Georgia, "Noto Serif SC", "Songti SC", serif;
+      --font-sans: AkkuratLL, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --text-title: 32px;
+      --text-lead: 24px;
+      --text-ui: 14px;
+      --text-caption: 13px;
+      --text-eyebrow: 12px;
+      --leading-ui: 1.4;
+      --leading-caption: 1.4;
+      --leading-eyebrow: 1.2;
+      --leading-lead: 1.25;
+      --leading-button: 1;
+      --tracking-eyebrow: 1px;
+      --font-weight-heading: 300;
+      --font-weight-button: 600;
+      --font-weight-eyebrow: 700;
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --spacing-xxs: 4px;
+      --spacing-xs: 8px;
+      --spacing-sm: 12px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: var(--spacing-lg) var(--spacing-md) var(--spacing-xl);
+      background: var(--color-canvas);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: var(--text-ui);
+      line-height: var(--leading-ui);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      width: min(100%, 640px);
+      margin: 0 auto;
+      display: grid;
+      gap: var(--spacing-lg);
+    }
+
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--spacing-sm);
+      padding-bottom: var(--spacing-md);
+      border-bottom: 1px solid var(--color-hairline);
+      flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      display: block;
+      margin-bottom: var(--spacing-xxs);
+      color: var(--color-stone);
+      font-size: var(--text-eyebrow);
+      font-weight: var(--font-weight-eyebrow);
+      letter-spacing: var(--tracking-eyebrow);
+      line-height: var(--leading-eyebrow);
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: var(--text-title);
+      font-weight: var(--font-weight-heading);
+      color: var(--color-ink);
+    }
+
+    .subtitle {
+      margin: var(--spacing-xxs) 0 0;
+      color: var(--color-ash);
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--spacing-xxs) var(--spacing-sm);
+      border-radius: var(--radius-full);
+      font-size: var(--text-eyebrow);
+      font-weight: var(--font-weight-button);
+      background: var(--color-surface);
+      color: var(--color-stone);
+      border: 1px solid var(--color-hairline);
+      white-space: nowrap;
+    }
+
+    .tag.ok {
+      background: var(--color-sage-pale);
+      color: var(--color-forest);
+      border-color: var(--color-olive);
+    }
+
+    .tag.warn {
+      background: var(--color-gold-pale);
+      color: var(--color-gold-deep);
+      border-color: var(--color-gold);
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-lg);
+      padding: var(--spacing-md);
+      box-shadow: 0 8px 28px rgba(28, 27, 26, .05);
+      display: grid;
+      gap: var(--spacing-md);
+    }
+
+    .card-hd {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: var(--spacing-xs);
+      padding-bottom: var(--spacing-sm);
+      border-bottom: 1px solid var(--color-hairline);
+    }
+
+    .kicker {
+      display: block;
+      font-size: var(--text-eyebrow);
+      font-weight: var(--font-weight-eyebrow);
+      letter-spacing: var(--tracking-eyebrow);
+      text-transform: uppercase;
+      color: var(--color-ash);
+      margin-bottom: var(--spacing-xxs);
+    }
+
+    .card-hd h2 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: var(--text-lead);
+      font-weight: var(--font-weight-heading);
+      line-height: var(--leading-lead);
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: var(--spacing-xs);
+    }
+
+    .stat {
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-md);
+      padding: var(--spacing-sm);
+    }
+
+    .stat-k {
+      color: var(--color-ash);
+      font-size: var(--text-eyebrow);
+      margin-bottom: var(--spacing-xxs);
+    }
+
+    .stat-v {
+      font-size: var(--text-ui);
+      font-weight: var(--font-weight-button);
+      font-variant-numeric: tabular-nums;
+      word-break: break-all;
+    }
+
+    .notes {
+      padding: var(--spacing-sm);
+      border-radius: var(--radius-md);
+      background: var(--color-canvas);
+      border: 1px solid var(--color-hairline);
+      color: var(--color-stone);
+      font-size: var(--text-caption);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-xs);
+      align-items: center;
+    }
+
+    button, .btn-link {
+      padding: var(--spacing-sm) var(--spacing-md);
+      border: 1px solid transparent;
+      border-radius: var(--radius-full);
+      background: var(--color-primary);
+      color: var(--color-on-primary);
+      font-family: var(--font-sans);
+      font-size: var(--text-ui);
+      font-weight: var(--font-weight-button);
+      line-height: var(--leading-button);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button.secondary, .btn-link.secondary {
+      background: var(--color-canvas);
+      color: var(--color-stone);
+      border-color: var(--color-stone);
+    }
+
+    button.mini, .btn-link.mini {
+      padding: var(--spacing-xs) var(--spacing-sm);
+      font-size: var(--text-caption);
+    }
+
+    button:disabled { opacity: .45; cursor: not-allowed; }
+
+    .msg {
+      padding: var(--spacing-sm);
+      border: 1px solid var(--color-hairline);
+      border-left: 4px solid var(--color-olive);
+      border-radius: var(--radius-md);
+      background: var(--color-canvas);
+      font-size: var(--text-caption);
+      word-break: break-word;
+    }
+
+    .msg.err {
+      border-left-color: var(--color-error);
+      background: #fdf2f0;
+      color: var(--color-clay);
+    }
+
+    .list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: var(--spacing-xs);
+    }
+
+    .list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--spacing-sm);
+      padding: var(--spacing-sm);
+      border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-md);
+      background: var(--color-canvas);
+      flex-wrap: wrap;
+    }
+
+    .hist-meta {
+      display: grid;
+      gap: var(--spacing-xxs);
+      min-width: 0;
+    }
+
+    .hint {
+      color: var(--color-ash);
+      font-size: var(--text-caption);
+      line-height: var(--leading-caption);
+    }
+
+    code {
+      padding: 0 var(--spacing-xxs);
+      border-radius: var(--radius-xs);
+      background: var(--color-surface-grey);
+      border: 1px solid var(--color-hairline);
+      font-size: var(--text-caption);
+      color: var(--color-clay);
+      word-break: break-all;
+    }
+
+    .spotlight {
+      padding: var(--spacing-md);
+      border-radius: var(--radius-md);
+      background: var(--color-ink-band-soft);
+      color: var(--color-on-dark);
+      display: grid;
+      gap: var(--spacing-xs);
+    }
+
+    .spotlight .hint { color: var(--color-mute); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="row">
+      <a href="../" class="btn-link secondary mini">← 返回 甘草的开源OTA 总览</a>
+    </div>
+
+    <header class="head">
+      <div>
+        <span class="eyebrow">甘草的开源OTA · PROJECT FIRMWARE</span>
+        <h1 id="projHeading">项目固件中心</h1>
+        <p id="projSub" class="subtitle">公开编译产物分发站 · 仅发布 .bin 与 manifest.json</p>
+      </div>
+      <span id="hubBadge" class="tag">读取中…</span>
+    </header>
+
+    <section class="card">
+      <div class="card-hd">
+        <div>
+          <span class="kicker">01 · LATEST FIRMWARE</span>
+          <h2 id="latestVer">正在读取 manifest.json…</h2>
+        </div>
+        <button id="refreshBtn" type="button" class="secondary mini">刷新</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-k">目标芯片 / 项目</div><div id="latestTarget" class="stat-v">--</div></div>
+        <div class="stat"><div class="stat-k">固件体积</div><div id="latestSize" class="stat-v">--</div></div>
+        <div class="stat"><div class="stat-k">发布时间</div><div id="latestDate" class="stat-v">--</div></div>
+        <div class="stat"><div class="stat-k">SHA-256 摘要</div><div id="latestSha" class="stat-v">--</div></div>
+      </div>
+
+      <div id="latestNotes" class="notes" hidden></div>
+
+      <div class="row">
+        <button id="downloadBtn" type="button" disabled>校验并下载最新 .bin</button>
+        <button id="copyManifestBtn" type="button" class="secondary">复制 Manifest 地址</button>
+      </div>
+
+      <div id="hubMsg" class="msg">提示：下载时会自动在浏览器内计算 SHA-256，与清单一致后保存。</div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div>
+          <span class="kicker">02 · HOW TO UPGRADE</span>
+          <h2>两种无线升级方式</h2>
+        </div>
+      </div>
+      <div class="spotlight">
+        <strong>方式 A：设备直连在线升级（推荐，设备已配网时）</strong>
+        <div class="hint">进入设备「配网」页或连上路由器后打开设备控制台，在「状态 → 无线固件升级」点击「检查云端更新 → 设备直连升级 (方式A)」，设备会直接通过 HTTPS 拉取此站点的最新固件并自动重启（带启动失败自动回滚保护）。</div>
+      </div>
+      <div class="notes">
+        <strong>方式 B：手机 / 电脑浏览器中转或离线刷入（设备无外网时）</strong><br>
+        1. 若手机有蜂窝网络且连着设备热点，可直接打开设备控制台 <code>http://192.168.4.1/</code> 点击「检查云端更新 → 浏览器中转 (方式B)」；<br>
+        2. 若处于纯离线热点，先在本页点击「校验并下载最新 .bin」保存固件到手机/电脑，再连接设备热点打开 <code>http://192.168.4.1/</code>，在下方选择刚下载的 <code>.bin</code> 一键无线刷入。
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div>
+          <span class="kicker">03 · RELEASE HISTORY</span>
+          <h2>历史版本（支持回滚）</h2>
+        </div>
+      </div>
+      <ul id="historyList" class="list">
+        <li class="hint">正在加载历史版本…</li>
+      </ul>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const projHeading = $('projHeading');
+    const projSub = $('projSub');
+    const hubBadge = $('hubBadge');
+    const latestVer = $('latestVer');
+    const latestTarget = $('latestTarget');
+    const latestSize = $('latestSize');
+    const latestDate = $('latestDate');
+    const latestSha = $('latestSha');
+    const latestNotes = $('latestNotes');
+    const downloadBtn = $('downloadBtn');
+    const copyManifestBtn = $('copyManifestBtn');
+    const refreshBtn = $('refreshBtn');
+    const hubMsg = $('hubMsg');
+    const historyList = $('historyList');
+
+    let latestManifest = null;
+
+    function fmtBytes(n) {
+      if (!n) return '0 B';
+      if (n < 1024) return n + ' B';
+      if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+      return (n / 1048576).toFixed(2) + ' MB';
+    }
+
+    function setHubMsg(text, isErr = false) {
+      hubMsg.textContent = text;
+      hubMsg.classList.toggle('err', isErr);
+    }
+
+    async function downloadWithVerify(item, projName) {
+      if (!item || !item.url) return;
+      const prefix = projName || 'firmware';
+      setHubMsg(`正在下载并校验 ${item.version} …`);
+      try {
+        const res = await fetch(item.url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const buf = await res.arrayBuffer();
+        if (item.size && buf.byteLength !== Number(item.size)) {
+          throw new Error(`文件大小不匹配 (${buf.byteLength} != ${item.size})`);
+        }
+        if (item.sha256 && window.crypto && window.crypto.subtle) {
+          const digest = await window.crypto.subtle.digest('SHA-256', buf);
+          const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+          if (hex !== item.sha256.toLowerCase()) {
+            throw new Error('SHA-256 校验失败');
+          }
+        }
+        const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' }));
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = `${prefix}-${item.version}.bin`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        setHubMsg(`校验通过，已开始保存 ${prefix}-${item.version}.bin（${fmtBytes(buf.byteLength)}）。`);
+      } catch (err) {
+        setHubMsg('下载或校验失败: ' + String(err.message || err), true);
+      }
+    }
+
+    function renderHistory(items, projName) {
+      historyList.innerHTML = '';
+      if (!Array.isArray(items) || items.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'hint';
+        li.textContent = '暂无历史版本记录';
+        historyList.appendChild(li);
+        return;
+      }
+      items.forEach((it) => {
+        const li = document.createElement('li');
+        const left = document.createElement('div');
+        left.className = 'hist-meta';
+        const title = document.createElement('strong');
+        title.textContent = `v${it.version} · ${fmtBytes(it.size || 0)}`;
+        const sub = document.createElement('span');
+        sub.className = 'hint';
+        const pub = it.published_at ? it.published_at.replace('T', ' ').replace('Z', ' UTC') : '--';
+        sub.textContent = `${pub}${it.notes ? ' · ' + it.notes : ''}`;
+        left.append(title, sub);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'secondary mini';
+        btn.textContent = '下载 .bin';
+        btn.addEventListener('click', () => downloadWithVerify(it, projName));
+
+        li.append(left, btn);
+        historyList.appendChild(li);
+      });
+    }
+
+    async function loadManifest() {
+      hubBadge.className = 'tag';
+      hubBadge.textContent = '读取中…';
+      try {
+        const res = await fetch('./manifest.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const m = await res.json();
+        latestManifest = m;
+        const proj = m.project || 'jdi_096';
+        document.title = `甘草的开源OTA · ${proj}`;
+        projHeading.textContent = `${proj} 固件中心`;
+        if (m.description) projSub.textContent = m.description;
+        hubBadge.className = 'tag ok';
+        hubBadge.textContent = `最新 ${m.version}`;
+        latestVer.textContent = `版本 ${m.version}`;
+        latestTarget.textContent = `${proj} · ${(m.chip || 'esp32c3').toUpperCase()}`;
+        latestSize.textContent = fmtBytes(m.size || 0);
+        latestDate.textContent = m.published_at ? m.published_at.replace('T', ' ').replace('Z', ' UTC') : '--';
+        latestSha.textContent = m.sha256 ? (m.sha256.slice(0, 16) + '…') : '--';
+        if (m.notes) {
+          latestNotes.hidden = false;
+          latestNotes.textContent = '更新说明：' + m.notes;
+        } else {
+          latestNotes.hidden = true;
+        }
+        downloadBtn.disabled = !m.url;
+        renderHistory(m.history || [], proj);
+      } catch (err) {
+        hubBadge.className = 'tag warn';
+        hubBadge.textContent = '未发布或读取失败';
+        latestVer.textContent = '暂未读取到 manifest.json';
+        setHubMsg('读取 ./manifest.json 失败：' + String(err.message || err), true);
+      }
+    }
+
+    downloadBtn.addEventListener('click', () => downloadWithVerify(latestManifest, latestManifest && latestManifest.project));
+    refreshBtn.addEventListener('click', loadManifest);
+    copyManifestBtn.addEventListener('click', async () => {
+      const url = new URL('./manifest.json', location.href).href;
+      try {
+        await navigator.clipboard.writeText(url);
+        setHubMsg('已复制 Manifest 地址：' + url);
+      } catch (_) {
+        setHubMsg('请手动复制地址：' + url);
+      }
+    });
+
+    loadManifest();
+  </script>
+</body>
+</html>

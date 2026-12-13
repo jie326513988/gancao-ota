@@ -1,7 +1,22 @@
 {
   "site_title": "甘草的开源OTA",
-  "updated_at": "2026-12-12T14:50:29Z",
+  "updated_at": "2026-12-13T01:47:29Z",
   "projects": [
+    {
+      "slug": "jdi_096",
+      "project": "jdi_096",
+      "title": "JDI 0.96 挂件",
+      "description": "ESP32-C3 0.96寸 JDI 反射屏挂件",
+      "chip": "esp32c3",
+      "version": "26121301",
+      "size": 1604912,
+      "sha256": "3161405ef0a4e246c07620acddfeb1cd1441e9a001c3e8cc2e2cc4759fddd706",
+      "published_at": "2026-12-13T01:47:29Z",
+      "notes": "功能：接入甘草OTA双模式升级、build_tool发布工具与Oura风格配网网页",
+      "url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121301.bin",
+      "manifest_url": "https://jie326513988.github.io/gancao-ota/jdi_096/manifest.json",
+      "page_url": "https://jie326513988.github.io/gancao-ota/jdi_096/"
+    },
     {
       "slug": "mini_2812",
       "project": "mini_2812",
