@@ -1,6 +1,6 @@
 {
   "site_title": "甘草的开源OTA",
-  "updated_at": "2026-12-13T02:17:31Z",
+  "updated_at": "2026-12-13T02:26:43Z",
   "projects": [
     {
       "slug": "mini_2812",
@@ -11,11 +11,14 @@
       "version": "26121302",
       "size": 1960560,
       "sha256": "dbda8c88ca5d17163291b4eacc7e81a812491dcbfabdc13c1f8b086cfa7dce5b",
-      "published_at": "2026-12-13T02:17:31Z",
+      "published_at": "2026-12-13T02:26:43Z",
       "notes": "chore: 忽略本地大型图片与视频宣传素材目录",
       "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121302.bin",
       "manifest_url": "https://jie326513988.github.io/gancao-ota/mini_2812/manifest.json",
-      "page_url": "https://jie326513988.github.io/gancao-ota/mini_2812/"
+      "page_url": "https://jie326513988.github.io/gancao-ota/mini_2812/",
+      "full_url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121302-full.bin",
+      "full_size": 2026096,
+      "full_sha256": "f5c2a8c031e964a896379aed29766b71cd3c082406cb724125a5fe70b6b4d0b0"
     },
     {
       "slug": "jdi_096",
@@ -26,11 +29,14 @@
       "version": "26121301",
       "size": 1604912,
       "sha256": "3161405ef0a4e246c07620acddfeb1cd1441e9a001c3e8cc2e2cc4759fddd706",
-      "published_at": "2026-12-13T01:47:29Z",
+      "published_at": "2026-12-13T02:26:43Z",
       "notes": "功能：接入甘草OTA双模式升级、build_tool发布工具与Oura风格配网网页",
       "url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121301.bin",
       "manifest_url": "https://jie326513988.github.io/gancao-ota/jdi_096/manifest.json",
-      "page_url": "https://jie326513988.github.io/gancao-ota/jdi_096/"
+      "page_url": "https://jie326513988.github.io/gancao-ota/jdi_096/",
+      "full_url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121301-full.bin",
+      "full_size": 1670448,
+      "full_sha256": "6c5af26f0d012a1c09bb24850be237c21f4434c6846808b780856bd1c8497fe2"
     }
   ]
 }

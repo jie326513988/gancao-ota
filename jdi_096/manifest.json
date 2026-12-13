@@ -7,8 +7,12 @@
   "url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121301.bin",
   "size": 1604912,
   "sha256": "3161405ef0a4e246c07620acddfeb1cd1441e9a001c3e8cc2e2cc4759fddd706",
-  "published_at": "2026-12-13T01:47:29Z",
+  "published_at": "2026-12-13T02:26:43Z",
   "notes": "功能：接入甘草OTA双模式升级、build_tool发布工具与Oura风格配网网页",
+  "full_bin": "firmware/jdi_096-26121301-full.bin",
+  "full_url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121301-full.bin",
+  "full_size": 1670448,
+  "full_sha256": "6c5af26f0d012a1c09bb24850be237c21f4434c6846808b780856bd1c8497fe2",
   "history": [
     {
       "version": "26121301",
@@ -16,8 +20,12 @@
       "url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121301.bin",
       "size": 1604912,
       "sha256": "3161405ef0a4e246c07620acddfeb1cd1441e9a001c3e8cc2e2cc4759fddd706",
-      "published_at": "2026-12-13T01:47:29Z",
-      "notes": "功能：接入甘草OTA双模式升级、build_tool发布工具与Oura风格配网网页"
+      "published_at": "2026-12-13T02:26:43Z",
+      "notes": "功能：接入甘草OTA双模式升级、build_tool发布工具与Oura风格配网网页",
+      "full_bin": "firmware/jdi_096-26121301-full.bin",
+      "full_url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121301-full.bin",
+      "full_size": 1670448,
+      "full_sha256": "6c5af26f0d012a1c09bb24850be237c21f4434c6846808b780856bd1c8497fe2"
     }
   ],
   "description": "ESP32-C3 0.96寸 JDI 反射屏挂件"

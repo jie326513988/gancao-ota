@@ -3,30 +3,30 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f6f7f9">
+  <meta name="theme-color" content="#f5efe2">
   <title>甘草的开源OTA · 项目固件中心</title>
   <style>
     :root {
       color-scheme: light;
-      --bg: #f6f7f9;
-      --surface: #ffffff;
-      --surface-subtle: #f8fafc;
-      --border: #e5e7eb;
-      --border-strong: #d1d5db;
-      --ink: #0f172a;
-      --body: #334155;
-      --muted: #64748b;
+      --bg: #f5efe2;
+      --surface: #fbf8f1;
+      --surface-subtle: #efe8d8;
+      --border: #dfd6c3;
+      --border-strong: #c8bca4;
+      --ink: #24211c;
+      --body: #443e35;
+      --muted: #787062;
       --primary: #2563eb;
       --primary-hover: #1d4ed8;
       --on-primary: #ffffff;
-      --ok-bg: #ecfdf5;
-      --ok-ink: #047857;
-      --ok-border: #a7f3d0;
-      --warn-bg: #fffbeb;
-      --warn-ink: #b45309;
-      --warn-border: #fde68a;
-      --err-bg: #fef2f2;
-      --err-ink: #b91c1c;
+      --ok-bg: #e5f2e8;
+      --ok-ink: #1e603a;
+      --ok-border: #b6d9bf;
+      --warn-bg: #faefd4;
+      --warn-ink: #8a560b;
+      --warn-border: #e7c982;
+      --err-bg: #fbe8e6;
+      --err-ink: #b42318;
       --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
       --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     }
@@ -45,11 +45,9 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .topbar {
-      background: var(--surface);
-      border-bottom: 1px solid var(--border);
-    }
+    a { color: #1d4ed8; }
 
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); }
     .topbar-inner {
       width: min(100%, 880px);
       margin: 0 auto;
@@ -70,8 +68,7 @@
       align-items: center;
       gap: 6px;
     }
-
-    .back-link:hover { color: var(--primary); }
+    .back-link:hover { color: #1d4ed8; }
 
     .wrap {
       width: min(100%, 880px);
@@ -97,19 +94,9 @@
       line-height: 1.25;
       letter-spacing: -0.01em;
     }
+    .subtitle { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
 
-    .subtitle {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 15px;
-    }
-
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .tag {
       display: inline-flex;
@@ -124,9 +111,9 @@
       border: 1px solid var(--border);
       white-space: nowrap;
     }
-
     .tag.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
     .tag.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+    .tag.full { background: #e6effc; color: #1d4ed8; border-color: #bfd4f8; }
 
     button, .btn-link {
       display: inline-flex;
@@ -146,19 +133,14 @@
       text-decoration: none;
       transition: background .15s ease, border-color .15s ease, color .15s ease;
     }
-
     button:hover, .btn-link:hover { background: var(--primary-hover); }
 
     button.secondary, .btn-link.secondary {
-      background: var(--surface);
+      background: var(--surface-subtle);
       color: var(--ink);
       border-color: var(--border-strong);
     }
-
-    button.secondary:hover, .btn-link.secondary:hover {
-      background: var(--surface-subtle);
-      border-color: var(--muted);
-    }
+    button.secondary:hover, .btn-link.secondary:hover { background: #e9e1cf; border-color: var(--muted); }
 
     button.ghost, .btn-link.ghost {
       background: transparent;
@@ -168,29 +150,17 @@
       font-size: 13px;
       font-weight: 500;
     }
+    button.ghost:hover, .btn-link.ghost:hover { background: #efe8d8; color: var(--ink); }
 
-    button.ghost:hover, .btn-link.ghost:hover {
-      background: var(--surface-subtle);
-      color: var(--ink);
-    }
-
-    button.mini, .btn-link.mini {
-      padding: 6px 12px;
-      font-size: 13px;
-    }
-
-    button:disabled, .btn-link[aria-disabled="true"] {
-      opacity: .45;
-      pointer-events: none;
-      cursor: not-allowed;
-    }
+    button.mini, .btn-link.mini { padding: 6px 12px; font-size: 13px; }
+    button:disabled, .btn-link[aria-disabled="true"] { opacity: .45; pointer-events: none; cursor: not-allowed; }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 14px;
       padding: 22px;
-      box-shadow: 0 1px 3px rgba(15, 23, 42, .05);
+      box-shadow: 0 2px 10px rgba(68, 56, 36, .06);
       display: grid;
       gap: 16px;
     }
@@ -203,14 +173,7 @@
       flex-wrap: wrap;
     }
 
-    .eyebrow {
-      display: block;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--primary);
-      margin-bottom: 4px;
-    }
-
+    .eyebrow { display: block; font-size: 12px; font-weight: 600; color: #1d4ed8; margin-bottom: 4px; }
     .latest-head h2 {
       margin: 0;
       color: var(--ink);
@@ -242,12 +205,7 @@
       font-size: 13px;
       color: var(--muted);
     }
-
-    .meta-strip strong {
-      color: var(--ink);
-      font-weight: 600;
-      font-family: var(--mono);
-    }
+    .meta-strip strong { color: var(--ink); font-weight: 600; font-family: var(--mono); }
 
     .msg {
       padding: 10px 14px;
@@ -259,27 +217,11 @@
       font-size: 13px;
       word-break: break-word;
     }
+    .msg.err { border-left-color: var(--err-ink); background: var(--err-bg); color: var(--err-ink); }
 
-    .msg.err {
-      border-left-color: var(--err-ink);
-      background: var(--err-bg);
-      color: var(--err-ink);
-    }
+    .section-title { margin: 0; color: var(--ink); font-size: 18px; font-weight: 600; }
 
-    .section-title {
-      margin: 0;
-      color: var(--ink);
-      font-size: 18px;
-      font-weight: 600;
-    }
-
-    .hist-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
-      display: grid;
-    }
-
+    .hist-list { list-style: none; margin: 0; padding: 0; display: grid; }
     .hist-list li {
       display: flex;
       justify-content: space-between;
@@ -289,52 +231,17 @@
       border-bottom: 1px solid var(--border);
       flex-wrap: wrap;
     }
-
     .hist-list li:first-child { padding-top: 2px; }
     .hist-list li:last-child { border-bottom: none; padding-bottom: 2px; }
 
-    .hist-meta {
-      display: grid;
-      gap: 2px;
-      min-width: 0;
-      flex: 1 1 280px;
-    }
+    .hist-meta { display: grid; gap: 2px; min-width: 0; flex: 1 1 280px; }
+    .hist-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+    .hist-ver { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--ink); }
+    .hist-info { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+    .hist-note { font-size: 13px; color: var(--body); word-break: break-word; }
 
-    .hist-top {
-      display: flex;
-      align-items: baseline;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .hist-ver {
-      font-family: var(--mono);
-      font-size: 15px;
-      font-weight: 700;
-      color: var(--ink);
-    }
-
-    .hist-info {
-      font-size: 12px;
-      color: var(--muted);
-      font-family: var(--mono);
-    }
-
-    .hist-note {
-      font-size: 13px;
-      color: var(--body);
-      word-break: break-word;
-    }
-
-    .methods-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    @media (max-width: 760px) {
-      .methods-grid { grid-template-columns: 1fr; }
-    }
+    .methods-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    @media (max-width: 760px) { .methods-grid { grid-template-columns: 1fr; } }
 
     .method-card {
       background: var(--surface-subtle);
@@ -345,27 +252,9 @@
       gap: 6px;
       align-content: start;
     }
-
-    .method-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--primary);
-      font-family: var(--mono);
-    }
-
-    .method-card h3 {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 600;
-      color: var(--ink);
-    }
-
-    .method-card p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-      line-height: 1.55;
-    }
+    .method-label { font-size: 12px; font-weight: 700; color: #1d4ed8; font-family: var(--mono); }
+    .method-card h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .method-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
 
     code {
       padding: 1px 5px;
@@ -407,13 +296,16 @@
           <span class="eyebrow">最新可用版本</span>
           <h2 id="latestVer">正在读取 manifest.json…</h2>
         </div>
-        <span id="latestTarget" class="tag">--</span>
+        <div class="row">
+          <span id="latestFullBadge" class="tag full" hidden>含完整出厂包</span>
+          <span id="latestTarget" class="tag">--</span>
+        </div>
       </div>
 
       <div id="latestNotes" class="notes-box" hidden></div>
 
       <div class="meta-strip">
-        <span>体积 <strong id="latestSize">--</strong></span>
+        <span>应用体积 <strong id="latestSize">--</strong></span>
         <span>发布 <strong id="latestDate">--</strong></span>
         <span>SHA-256 <strong id="latestSha">--</strong></span>
       </div>
@@ -448,9 +340,9 @@
           <p>下载校验后的 <code>.bin</code>，连接设备热点 <code>192.168.4.1</code>，使用方式 B 或本地文件无线推送。</p>
         </article>
         <article class="method-card">
-          <span class="method-label">方式 C · USB 救砖</span>
+          <span class="method-label">方式 C · USB 救砖 / 空白板</span>
           <h3>网页 USB 串口烧录</h3>
-          <p>Chrome / Edge 连线点击「网页 USB 烧录」写入 <code>0x10000</code>；全新空白芯片请刷整包 <code>*_full.bin</code>（<code>0x0</code>）。</p>
+          <p>Chrome / Edge 连线点击「网页 USB 烧录」，可选「完整出厂包 (0x0)」直接刷空白芯片，或「仅更新应用 (0x10000)」。</p>
         </article>
       </div>
     </section>
@@ -464,6 +356,7 @@
     const projSub = $('projSub');
     const hubBadge = $('hubBadge');
     const latestVer = $('latestVer');
+    const latestFullBadge = $('latestFullBadge');
     const latestTarget = $('latestTarget');
     const latestSize = $('latestSize');
     const latestDate = $('latestDate');
@@ -564,6 +457,12 @@
         info.className = 'hist-info';
         info.textContent = `${fmtBytes(it.size || 0)} · ${fmtDate(it.published_at)}`;
         top.append(ver, info);
+        if (it.full_url) {
+          const fullTag = document.createElement('span');
+          fullTag.className = 'tag full';
+          fullTag.textContent = '含完整包';
+          top.appendChild(fullTag);
+        }
         left.appendChild(top);
 
         if (it.notes) {
@@ -612,6 +511,7 @@
         hubBadge.className = 'tag ok';
         hubBadge.textContent = `最新 v${m.version}`;
         latestVer.textContent = `v${m.version}`;
+        latestFullBadge.hidden = !m.full_url;
         latestTarget.textContent = `${proj} · ${(m.chip || 'esp32').toUpperCase()}`;
         latestSize.textContent = fmtBytes(m.size || 0);
         latestDate.textContent = fmtDate(m.published_at);

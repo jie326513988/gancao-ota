@@ -37,9 +37,12 @@ const els = {
   localPane: $('localPane'),
   projSelect: $('projSelect'),
   verSelect: $('verSelect'),
+  onlineMode: $('onlineMode'),
   onChip: $('onChip'),
   onSize: $('onSize'),
   onSha: $('onSha'),
+  onOffset: $('onOffset'),
+  onModeHint: $('onModeHint'),
   onNotes: $('onNotes'),
   chkResetOtaData: $('chkResetOtaData'),
   dropZone: $('dropZone'),
@@ -325,6 +328,7 @@ function getSelectedOnlineItem() {
   const ver = els.verSelect.value;
   const history = Array.isArray(m.history) ? m.history : [];
   const item = history.find((h) => h.version === ver) || m;
+  const sameAsTop = item.version === m.version;
   return {
     slug,
     project: m.project || slug,
@@ -333,22 +337,90 @@ function getSelectedOnlineItem() {
     url: item.url || m.url,
     size: item.size || m.size || 0,
     sha256: item.sha256 || m.sha256 || '',
+    fullUrl: item.full_url || (sameAsTop ? m.full_url : '') || '',
+    fullSize: item.full_size || (sameAsTop ? m.full_size : 0) || 0,
+    fullSha256: item.full_sha256 || (sameAsTop ? m.full_sha256 : '') || '',
     notes: item.notes || m.notes || '',
   };
 }
 
+function getSelectedOnlinePayload(item) {
+  if (!item) return null;
+  const wantFull = Boolean(item.fullUrl) && els.onlineMode.value === 'full';
+  if (wantFull) {
+    return {
+      isFull: true,
+      project: item.project,
+      version: item.version,
+      url: item.fullUrl,
+      size: item.fullSize || 0,
+      sha256: item.fullSha256 || '',
+      address: 0x0,
+      filename: `${item.project}-${item.version}-full.bin`,
+    };
+  }
+  return {
+    isFull: false,
+    project: item.project,
+    version: item.version,
+    url: item.url,
+    size: item.size || 0,
+    sha256: item.sha256 || '',
+    address: 0x10000,
+    filename: `${item.project}-${item.version}.bin`,
+  };
+}
+
+function applyDefaultOnlineMode(preferApp = false) {
+  const item = getSelectedOnlineItem();
+  const hasFull = Boolean(item && item.fullUrl);
+  els.onlineMode.value = hasFull && !preferApp ? 'full' : 'app';
+}
+
 function renderSelectedOnlineInfo() {
   const item = getSelectedOnlineItem();
+  const fullOpt = els.onlineMode.querySelector('option[value="full"]');
   if (!item) {
+    if (fullOpt) {
+      fullOpt.disabled = true;
+      fullOpt.textContent = '完整出厂包 0x0（当前版本未提供）';
+    }
+    els.onlineMode.value = 'app';
     els.onChip.textContent = '--';
     els.onSize.textContent = '--';
     els.onSha.textContent = '--';
+    els.onOffset.textContent = '0x10000 (app0)';
+    els.onModeHint.textContent = '请选择项目与版本。';
+    els.chkResetOtaData.disabled = false;
     els.onNotes.hidden = true;
     return;
   }
+
+  const hasFull = Boolean(item.fullUrl);
+  if (fullOpt) {
+    fullOpt.disabled = !hasFull;
+    fullOpt.textContent = hasFull
+      ? '完整出厂包 (0x0 · 支持全新空白板)'
+      : '完整出厂包 0x0（该版本未推送，请切本地 .bin）';
+  }
+  if (!hasFull && els.onlineMode.value === 'full') {
+    els.onlineMode.value = 'app';
+  }
+
+  const payload = getSelectedOnlinePayload(item);
   els.onChip.textContent = `${(item.chip || 'esp32').toUpperCase()} · ${item.project}`;
-  els.onSize.textContent = fmtBytes(item.size);
-  els.onSha.textContent = item.sha256 ? `${item.sha256.slice(0, 14)}…` : '--';
+  els.onSize.textContent = fmtBytes(payload.size);
+  els.onSha.textContent = payload.sha256 ? `${payload.sha256.slice(0, 14)}…` : '--';
+  els.onOffset.textContent = payload.isFull ? '0x0 (完整出厂包)' : '0x10000 (app0)';
+  els.chkResetOtaData.disabled = payload.isFull;
+  if (payload.isFull) {
+    els.onModeHint.textContent = '完整出厂包（0x0）：含 Bootloader + 分区表 + otadata + App，可直接刷入全新空白芯片（会重置 otadata；如需保留旧配网请选「仅更新应用」）。';
+  } else if (hasFull) {
+    els.onModeHint.textContent = '仅更新应用（0x10000）：适合已刷过固件的设备快速升级/回退，保留 NVS 配网与 LittleFS 文件系统。';
+  } else {
+    els.onModeHint.textContent = '该历史版本仅包含纯应用固件（0x10000）；全新空白芯片请选择带完整包的版本，或切换到「本地 .bin 烧录」刷入 *_full.bin（0x0）。';
+  }
+
   if (item.notes) {
     els.onNotes.hidden = false;
     els.onNotes.textContent = `更新说明 (v${item.version})：${item.notes}`;
@@ -390,25 +462,28 @@ async function onProjectChange(preferredVer = '') {
   if (preferredVer && list.some((it) => it.version === preferredVer)) {
     els.verSelect.value = preferredVer;
   }
+  const preferApp = new URLSearchParams(location.search).get('mode') === 'app';
+  applyDefaultOnlineMode(preferApp);
   renderSelectedOnlineInfo();
 }
 
-async function fetchVerifiedOnlineBinary(item) {
-  if (!item || !item.url) throw new Error('未选择有效在线固件');
-  const cacheKey = `${item.url}#${item.sha256 || item.version}`;
+async function fetchVerifiedOnlineBinary(payload) {
+  if (!payload || !payload.url) throw new Error('未选择有效在线固件');
+  const fileLabel = payload.filename || `${payload.project}-${payload.version}.bin`;
+  const cacheKey = `${payload.url}#${payload.sha256 || payload.version}`;
   if (state.downloadCache.has(cacheKey)) {
-    appendLog(`[cache] 命中本地缓存 ${item.project}-${item.version}.bin`);
+    appendLog(`[cache] 命中本地缓存 ${fileLabel}`);
     return state.downloadCache.get(cacheKey);
   }
 
-  const resolvedUrl = new URL(item.url, location.href).href;
+  const resolvedUrl = new URL(payload.url, location.href).href;
   appendLog(`[fetch] 正在下载 ${resolvedUrl}`);
-  setProgress(0, `正在下载 ${item.project} v${item.version}…`, `0 B / ${fmtBytes(item.size)}`);
+  setProgress(0, `正在下载 ${fileLabel}…`, `0 B / ${fmtBytes(payload.size)}`);
 
   const res = await fetch(resolvedUrl, { cache: 'no-store' });
   if (!res.ok) throw new Error(`下载固件失败 HTTP ${res.status}`);
 
-  const total = Number(res.headers.get('content-length')) || Number(item.size) || 0;
+  const total = Number(res.headers.get('content-length')) || Number(payload.size) || 0;
   let u8;
   if (res.body && res.body.getReader) {
     const reader = res.body.getReader();
@@ -432,15 +507,15 @@ async function fetchVerifiedOnlineBinary(item) {
     u8 = new Uint8Array(await res.arrayBuffer());
   }
 
-  if (item.size && u8.byteLength !== Number(item.size)) {
-    throw new Error(`文件长度不匹配 (${u8.byteLength} != ${item.size})`);
+  if (payload.size && u8.byteLength !== Number(payload.size)) {
+    throw new Error(`文件长度不匹配 (${u8.byteLength} != ${payload.size})`);
   }
-  if (item.sha256 && window.crypto && window.crypto.subtle) {
+  if (payload.sha256 && window.crypto && window.crypto.subtle) {
     setProgress(100, '正在校验 SHA-256 摘要…');
     const digest = await window.crypto.subtle.digest('SHA-256', u8);
     const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
-    if (hex !== item.sha256.toLowerCase()) {
-      throw new Error(`SHA-256 校验失败 (${hex.slice(0, 12)} != ${item.sha256.slice(0, 12)})`);
+    if (hex !== payload.sha256.toLowerCase()) {
+      throw new Error(`SHA-256 校验失败 (${hex.slice(0, 12)} != ${payload.sha256.slice(0, 12)})`);
     }
     appendLog(`[ok] SHA-256 校验通过 (${hex.slice(0, 16)}…)`);
   }
@@ -563,16 +638,17 @@ async function runFlash() {
 
     if (state.activeSourceTab === 'online') {
       const item = getSelectedOnlineItem();
-      if (!item) throw Object.assign(new Error('请先在项目下拉框选择有效固件'), { fatalNoRetry: true });
-      const binData = await fetchVerifiedOnlineBinary(item);
-      const parsed = parseEspBinary(binData, `${item.project}-${item.version}.bin`);
+      const payload = getSelectedOnlinePayload(item);
+      if (!item || !payload) throw Object.assign(new Error('请先在项目下拉框选择有效固件'), { fatalNoRetry: true });
+      const binData = await fetchVerifiedOnlineBinary(payload);
+      const parsed = parseEspBinary(binData, payload.filename);
       expectedChip = item.chip || parsed.chip || '';
       entries.push({
-        name: `${item.project}-${item.version}.bin`,
+        name: payload.filename,
         data: binData,
-        address: 0x10000,
+        address: payload.address,
       });
-      if (els.chkResetOtaData.checked) {
+      if (!payload.isFull && els.chkResetOtaData.checked) {
         entries.push({
           name: 'otadata-reset.bin',
           data: makeBlankOtaData(),
@@ -820,7 +896,11 @@ function wireEvents() {
   els.tabMonBtn.addEventListener('click', () => switchConsoleTab('mon'));
 
   els.projSelect.addEventListener('change', () => onProjectChange(''));
-  els.verSelect.addEventListener('change', renderSelectedOnlineInfo);
+  els.verSelect.addEventListener('change', () => {
+    applyDefaultOnlineMode(false);
+    renderSelectedOnlineInfo();
+  });
+  els.onlineMode.addEventListener('change', renderSelectedOnlineInfo);
 
   els.connectBtn.addEventListener('click', async () => {
     if (state.busy) return;
