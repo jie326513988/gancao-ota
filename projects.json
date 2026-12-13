@@ -1,5 +1,24 @@
 {
   "site_title": "甘草的开源OTA",
-  "updated_at": "",
-  "projects": []
+  "updated_at": "2026-12-13T02:45:48Z",
+  "projects": [
+    {
+      "slug": "mini_2812",
+      "project": "mini_2812",
+      "title": "mini_2812",
+      "description": "ESP32-S3 16x16 像素灯板",
+      "chip": "esp32s3",
+      "version": "26121303",
+      "size": 1960464,
+      "sha256": "e8e888c258b9e42fe78ce3ce2c2a3980cdc338006a25a0ac67f3c366a3234229",
+      "published_at": "2026-12-13T02:45:48Z",
+      "notes": "style: 调整 OTA 固件中心网页为浅色暖纸主题并更新版本号",
+      "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121303.bin",
+      "manifest_url": "https://jie326513988.github.io/gancao-ota/mini_2812/manifest.json",
+      "page_url": "https://jie326513988.github.io/gancao-ota/mini_2812/",
+      "full_url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121303-full.bin",
+      "full_size": 2026000,
+      "full_sha256": "4efbe55fa3986af00557ff8a4f029e1da8af3a4b35a98338fa092e61edcd54e8"
+    }
+  ]
 }
