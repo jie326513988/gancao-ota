@@ -386,7 +386,7 @@
   <main class="wrap">
     <section class="hero">
       <h1>开源固件分发中心</h1>
-      <p class="subtitle">选择对应硬件设备查看版本与更新说明，支持无线升级或通过网页直接完成串口烧录。</p>
+      <p class="subtitle">选择对应硬件设备查看版本与更新说明，支持无线升级或网页串口烧录。</p>
     </section>
 
     <div id="hubMsg" class="msg" hidden></div>
@@ -518,11 +518,13 @@
         media.className = 'proj-media';
         media.hidden = true;
         const thumb = document.createElement('img');
-        thumb.loading = 'lazy';
         thumb.alt = `${p.title || p.project || p.slug} 实物图`;
         thumb.onload = () => { media.hidden = false; };
         thumb.onerror = () => { media.hidden = true; };
         thumb.src = p.image || `./${encodeURIComponent(p.slug)}/cover.jpg`;
+        if (thumb.complete && thumb.naturalWidth > 0) {
+          media.hidden = false;
+        }
         media.appendChild(thumb);
         card.appendChild(media);
 
