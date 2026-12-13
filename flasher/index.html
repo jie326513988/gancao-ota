@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f1e8">
+  <title>甘草的开源OTA · ESP32 网页版高速烧录器</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --color-primary: #2a72de;
+      --color-on-primary: #ffffff;
+      --color-stone: #4a4741;
+      --color-on-stone: #ffffff;
+      --color-clay: #6b443d;
+      --color-gold: #af751b;
+      --color-gold-pale: #ddbe78;
+      --color-gold-deep: #684d07;
+      --color-forest: #224228;
+      --color-olive: #5c6f5d;
+      --color-sage-pale: #ced4b8;
+      --color-canvas: #f7f1e8;
+      --color-surface: #ffffff;
+      --color-surface-grey: #ececec;
+      --color-silver: #cccac7;
+      --color-ink-band-soft: #19191c;
+      --color-ink: #1c1b1a;
+      --color-ash: #838280;
+      --color-mute: #a8a5a0;
+      --color-on-dark: #ffffff;
+      --color-hairline: #e1dcd3;
+      --color-error: #e33a22;
+      --font-serif: "Editorial New", Georgia, "Noto Serif SC", "Songti SC", serif;
+      --font-sans: AkkuratLL, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --text-title: 32px;
+      --text-lead: 22px;
+      --text-ui: 14px;
+      --text-caption: 13px;
+      --text-eyebrow: 12px;
+      --radius-xs: 4px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 24px;
+      --radius-full: 9999px;
+      --spacing-xxs: 4px;
+      --spacing-xs: 8px;
+      --spacing-sm: 12px;
+      --spacing-md: 16px;
+      --spacing-lg: 24px;
+      --spacing-xl: 32px;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: var(--spacing-lg) var(--spacing-md) var(--spacing-xl);
+      background: var(--color-canvas);
+      color: var(--color-ink);
+      font-family: var(--font-sans);
+      font-size: var(--text-ui);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { width: min(100%, 880px); margin: 0 auto; display: grid; gap: var(--spacing-lg); }
+
+    .head {
+      display: flex; justify-content: space-between; align-items: flex-end;
+      gap: var(--spacing-sm); padding-bottom: var(--spacing-md);
+      border-bottom: 1px solid var(--color-hairline); flex-wrap: wrap;
+    }
+
+    .eyebrow {
+      display: block; margin-bottom: var(--spacing-xxs); color: var(--color-stone);
+      font-size: var(--text-eyebrow); font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    }
+
+    h1 { margin: 0; font-family: var(--font-serif); font-size: var(--text-title); font-weight: 300; }
+    .subtitle { margin: var(--spacing-xxs) 0 0; color: var(--color-ash); font-size: var(--text-caption); }
+
+    .tag {
+      display: inline-flex; align-items: center; padding: var(--spacing-xxs) var(--spacing-sm);
+      border-radius: var(--radius-full); font-size: var(--text-eyebrow); font-weight: 600;
+      background: var(--color-surface); color: var(--color-stone); border: 1px solid var(--color-hairline); white-space: nowrap;
+    }
+    .tag.ok { background: var(--color-sage-pale); color: var(--color-forest); border-color: var(--color-olive); }
+    .tag.warn { background: var(--color-gold-pale); color: var(--color-gold-deep); border-color: var(--color-gold); }
+    .tag.err { background: #fdf2f0; color: var(--color-clay); border-color: var(--color-error); }
+
+    .card {
+      background: var(--color-surface); border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-lg); padding: var(--spacing-md);
+      box-shadow: 0 8px 28px rgba(28, 27, 26, .05); display: grid; gap: var(--spacing-md);
+    }
+
+    .card-hd {
+      display: flex; justify-content: space-between; align-items: flex-start;
+      gap: var(--spacing-xs); padding-bottom: var(--spacing-sm);
+      border-bottom: 1px solid var(--color-hairline); flex-wrap: wrap;
+    }
+
+    .kicker {
+      display: block; font-size: var(--text-eyebrow); font-weight: 700;
+      letter-spacing: 1px; text-transform: uppercase; color: var(--color-ash); margin-bottom: var(--spacing-xxs);
+    }
+
+    .card-hd h2 { margin: 0; font-family: var(--font-serif); font-size: var(--text-lead); font-weight: 300; }
+
+    .row { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); align-items: center; }
+    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--spacing-sm); }
+
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--spacing-xs); }
+    .stat { background: var(--color-canvas); border: 1px solid var(--color-hairline); border-radius: var(--radius-md); padding: var(--spacing-sm); }
+    .stat-k { color: var(--color-ash); font-size: var(--text-eyebrow); margin-bottom: var(--spacing-xxs); }
+    .stat-v { font-size: var(--text-ui); font-weight: 600; font-variant-numeric: tabular-nums; word-break: break-all; }
+
+    .field { display: grid; gap: 6px; }
+    .field label { font-size: var(--text-caption); color: var(--color-stone); font-weight: 600; }
+
+    select, input[type="text"] {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--color-hairline);
+      border-radius: var(--radius-sm); background: var(--color-canvas); color: var(--color-ink);
+      font-family: var(--font-sans); font-size: var(--text-ui);
+    }
+
+    button, .btn-link {
+      padding: var(--spacing-sm) var(--spacing-md); border: 1px solid transparent;
+      border-radius: var(--radius-full); background: var(--color-primary); color: var(--color-on-primary);
+      font-family: var(--font-sans); font-size: var(--text-ui); font-weight: 600; line-height: 1;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    }
+    button.secondary, .btn-link.secondary { background: var(--color-canvas); color: var(--color-stone); border-color: var(--color-stone); }
+    button.danger { background: #fdf2f0; color: var(--color-clay); border-color: var(--color-error); }
+    button.mini, .btn-link.mini { padding: var(--spacing-xs) var(--spacing-sm); font-size: var(--text-caption); }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+
+    .tabs {
+      display: inline-flex; gap: 6px; padding: 4px; border-radius: var(--radius-full);
+      background: var(--color-canvas); border: 1px solid var(--color-hairline); justify-self: start;
+    }
+    .tab-btn {
+      padding: 8px 16px; border: none; border-radius: var(--radius-full);
+      background: transparent; color: var(--color-stone); font-size: var(--text-caption); font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--color-ink); color: var(--color-on-dark); }
+
+    .msg {
+      padding: var(--spacing-sm); border: 1px solid var(--color-hairline);
+      border-left: 4px solid var(--color-olive); border-radius: var(--radius-md);
+      background: var(--color-canvas); font-size: var(--text-caption); word-break: break-word;
+    }
+    .msg.warn { border-left-color: var(--color-gold); background: #fbf5e7; color: var(--color-gold-deep); }
+    .msg.err { border-left-color: var(--color-error); background: #fdf2f0; color: var(--color-clay); }
+
+    .notes {
+      padding: var(--spacing-sm); border-radius: var(--radius-md); background: var(--color-canvas);
+      border: 1px solid var(--color-hairline); color: var(--color-stone); font-size: var(--text-caption);
+      white-space: pre-wrap; word-break: break-word;
+    }
+
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--spacing-xs); }
+    .chk {
+      display: flex; align-items: flex-start; gap: 8px; padding: 10px 12px;
+      border: 1px solid var(--color-hairline); border-radius: var(--radius-md); background: var(--color-canvas);
+      font-size: var(--text-caption); cursor: pointer;
+    }
+    .chk input { margin-top: 2px; accent-color: var(--color-primary); }
+
+    .drop {
+      border: 1.5px dashed var(--color-silver); border-radius: var(--radius-md);
+      padding: var(--spacing-lg) var(--spacing-md); text-align: center;
+      background: var(--color-canvas); cursor: pointer; display: grid; gap: 6px;
+    }
+    .drop.over { border-color: var(--color-primary); background: #eef4fc; }
+
+    .part-list { display: grid; gap: var(--spacing-xs); }
+    .part-row {
+      display: grid; grid-template-columns: minmax(0, 1fr) 136px auto;
+      gap: var(--spacing-xs); align-items: center; padding: var(--spacing-sm);
+      border: 1px solid var(--color-hairline); border-radius: var(--radius-md); background: var(--color-canvas);
+    }
+    .part-meta { min-width: 0; display: grid; gap: 3px; }
+    .part-meta strong { word-break: break-all; font-size: var(--text-ui); }
+    .part-row input.offset { font-family: var(--font-mono); font-size: var(--text-caption); background: var(--color-surface); }
+
+    @media (max-width: 600px) {
+      .part-row { grid-template-columns: 1fr; }
+    }
+
+    .progress-box { display: grid; gap: 8px; padding: var(--spacing-sm); border: 1px solid var(--color-hairline); border-radius: var(--radius-md); background: var(--color-canvas); }
+    .progress-bar { width: 100%; height: 10px; border-radius: var(--radius-full); background: var(--color-surface-grey); overflow: hidden; }
+    .progress-fill { height: 100%; width: 0%; background: var(--color-primary); transition: width .12s linear; }
+    .progress-stats { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: var(--text-caption); color: var(--color-stone); font-variant-numeric: tabular-nums; }
+
+    .console {
+      margin: 0; padding: var(--spacing-sm); min-height: 210px; max-height: 360px; overflow: auto;
+      border-radius: var(--radius-md); background: var(--color-ink-band-soft); color: #eceae4;
+      font-family: var(--font-mono); font-size: 12px; line-height: 1.5; white-space: pre-wrap; word-break: break-word;
+    }
+
+    .hint { color: var(--color-ash); font-size: var(--text-caption); }
+    code {
+      padding: 0 4px; border-radius: var(--radius-xs); background: var(--color-surface-grey);
+      border: 1px solid var(--color-hairline); font-family: var(--font-mono); font-size: 12px; color: var(--color-clay);
+    }
+    details summary { cursor: pointer; font-size: var(--text-caption); font-weight: 600; color: var(--color-stone); }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <div class="row">
+      <a href="../" class="btn-link secondary mini">← 返回 甘草的开源OTA 总览</a>
+      <span id="envBadge" class="tag">检测 Web Serial…</span>
+    </div>
+
+    <header class="head">
+      <div>
+        <span class="eyebrow">GANCAO WEB FLASHER · ESPTOOL-JS 0.7.1</span>
+        <h1>ESP32 网页版高速烧录器</h1>
+        <p class="subtitle">免安装驱动与命令行工具 · 基于 Web Serial + 压缩传输 + 硬件 MD5 校验，兼容全部 ESP32 系列</p>
+      </div>
+      <span id="connBadge" class="tag">未连接设备</span>
+    </header>
+
+    <div id="browserWarn" class="msg err" hidden>
+      当前浏览器不支持 Web Serial API（或未运行在 HTTPS / localhost 安全上下文）。请使用桌面版 Chrome 89+ 或 Edge 89+ 打开本站。
+    </div>
+
+    <section class="card">
+      <div class="card-hd">
+        <div>
+          <span class="kicker">01 · DEVICE CONNECTION</span>
+          <h2>设备连接与串口策略</h2>
+        </div>
+        <div class="row">
+          <button id="connectBtn" type="button">连接 ESP32 串口</button>
+          <button id="disconnectBtn" type="button" class="secondary mini" disabled>断开连接</button>
+          <button id="resetDevBtn" type="button" class="secondary mini" disabled>硬复位重启</button>
+          <button id="eraseAllBtn" type="button" class="danger mini" disabled>整片擦除</button>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="field">
+          <label for="baudMode">串口速率策略（高速优先 + UART 自动降档稳健兜底）</label>
+          <select id="baudMode">
+            <option value="auto" selected>智能高速（推荐：USB-JTAG 直连 921600 / UART 921600→460800→115200）</option>
+            <option value="921600">锁定 921600 bps（极速）</option>
+            <option value="460800">锁定 460800 bps（高兼容）</option>
+            <option value="230400">锁定 230400 bps（长线稳健）</option>
+            <option value="115200">锁定 115200 bps（最稳兼容）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="resetMode">握手进入下载模式策略</label>
+          <select id="resetMode">
+            <option value="default_reset" selected>自动进入下载模式（default_reset，标准推荐）</option>
+            <option value="no_reset">已手动进入下载模式（no_reset，跳过 DTR/RTS 复位）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat"><div class="stat-k">识别芯片</div><div id="statChip" class="stat-v">--</div></div>
+        <div class="stat"><div class="stat-k">Flash 容量</div><div id="statFlash" class="stat-v">--</div></div>
+        <div class="stat"><div class="stat-k">MAC 地址</div><div id="statMac" class="stat-v">--</div></div>
+        <div class="stat"><div class="stat-k">通信通道 / 状态</div><div id="statBridge" class="stat-v">未连接</div></div>
+      </div>
+
+      <details id="bootGuide">
+        <summary>连接失败或无法自动进下载模式？查看手动进 Bootloader 指引</summary>
+        <div class="notes" style="margin-top:8px;">1. USB-Serial/JTAG 直连（ESP32-C3 / S3）：Windows 下切勿开启串口占用工具（Arduino / IDF Monitor / 串口助手）；如卡住，先「按住 BOOT 键 → 点按 RST 键 → 松开 BOOT 键」，再选 <code>no_reset</code> 点击「连接 ESP32 串口」。
+2. CH340 / CP210x 串口板：如使用长线或供电不足导致高速掉线，请保持「智能高速」，程序会在 921600 异常时自动降档至 460800 / 115200 重试。</div>
+      </details>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div>
+          <span class="kicker">02 · FIRMWARE SOURCE & FLASH</span>
+          <h2>固件选择与高速烧录</h2>
+        </div>
+        <div class="tabs" role="tablist">
+          <button id="tabOnlineBtn" type="button" class="tab-btn active">在线项目固件 (甘草 OTA)</button>
+          <button id="tabLocalBtn" type="button" class="tab-btn">本地 .bin 烧录 (整包/多分区)</button>
+        </div>
+      </div>
+
+      <div id="onlinePane" style="display:grid; gap:14px;">
+        <div class="grid2">
+          <div class="field">
+            <label for="projSelect">选择项目（来自 ../projects.json）</label>
+            <select id="projSelect"><option value="">读取中…</option></select>
+          </div>
+          <div class="field">
+            <label for="verSelect">选择版本（含历史版本回退）</label>
+            <select id="verSelect"><option value="">--</option></select>
+          </div>
+        </div>
+
+        <div class="stats">
+          <div class="stat"><div class="stat-k">目标芯片</div><div id="onChip" class="stat-v">--</div></div>
+          <div class="stat"><div class="stat-k">固件体积</div><div id="onSize" class="stat-v">--</div></div>
+          <div class="stat"><div class="stat-k">SHA-256 校验</div><div id="onSha" class="stat-v">--</div></div>
+          <div class="stat"><div class="stat-k">烧录偏移</div><div class="stat-v">0x10000 (app0)</div></div>
+        </div>
+
+        <div id="onNotes" class="notes" hidden></div>
+
+        <label class="chk">
+          <input id="chkResetOtaData" type="checkbox" checked>
+          <span><strong>同步重置 otadata (0xE000)</strong>：写入 8KB 空白 otadata 强制设备下次从 <code>app0 (0x10000)</code> 启动（强烈建议开启；不影响 NVS 配网信息与 LittleFS 文件系统）。</span>
+        </label>
+
+        <div class="msg warn">
+          说明：在线清单中的 <code>.bin</code> 为纯应用固件（默认烧录到 <code>0x10000</code>），适合已刷过 Bootloader 与分区表的设备快速升级/重刷；若为全新空白 Flash 芯片，请切换到「本地 .bin 烧录」并刷入工程导出的 <code>*_full.bin</code>（<code>0x0</code>）。
+        </div>
+      </div>
+
+      <div id="localPane" hidden style="display:grid; gap:14px;">
+        <div id="dropZone" class="drop" tabindex="0">
+          <strong>点击选择或拖拽一个 / 多个 <code>.bin</code> 文件到此处</strong>
+          <span class="hint">自动识别 <code>*_full.bin</code> 整包（<code>0x0</code>）、应用固件（<code>0x10000</code>）、分区表（<code>0x8000</code>）、Bootloader（<code>0x0</code> / ESP32 <code>0x1000</code>）并可手动微调地址</span>
+          <input id="fileInput" type="file" accept=".bin,application/octet-stream" multiple hidden>
+        </div>
+
+        <div id="partList" class="part-list">
+          <div class="hint">暂未添加本地文件。</div>
+        </div>
+
+        <div class="row" style="justify-content:space-between;">
+          <div class="hint">
+            分区参考：<code>jdi_096 (4MB C3)</code> boot <code>0x0</code> / pt <code>0x8000</code> / app0 <code>0x10000</code> / storage <code>0x3B0000</code>；
+            <code>mini_2812 (16MB S3)</code> app0 <code>0x10000</code> / storage <code>0x610000</code>
+          </div>
+          <button id="clearFilesBtn" type="button" class="secondary mini">清空列表</button>
+        </div>
+      </div>
+
+      <div class="checks">
+        <label class="chk">
+          <input id="chkCompress" type="checkbox" checked>
+          <span><strong>zlib 压缩传输（默认开启）</strong>：显著减少 USB/串口传输量，提升烧录速度 2~3 倍。</span>
+        </label>
+        <label class="chk">
+          <input id="chkAutoReset" type="checkbox" checked>
+          <span><strong>烧录后自动硬复位</strong>：写入并完成硬件 MD5 校验后自动重启进入新固件。</span>
+        </label>
+        <label class="chk">
+          <input id="chkEraseAll" type="checkbox">
+          <span><strong>烧录前全片擦除</strong>：会清空 NVS 配网密码与文件系统，一般仅异常排查时勾选。</span>
+        </label>
+        <label class="chk">
+          <input id="chkAllowMismatch" type="checkbox">
+          <span><strong>允许跨芯片强制烧录</strong>：默认禁止向不匹配芯片写入固件以防误刷。</span>
+        </label>
+      </div>
+
+      <div class="row">
+        <button id="flashBtn" type="button">开始高速烧录</button>
+        <span id="flashStatusText" class="hint">就绪：支持先选固件后连接，或先连接再烧录。</span>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-bar"><div id="progFill" class="progress-fill"></div></div>
+        <div class="progress-stats">
+          <span id="progStage">等待操作</span>
+          <span id="progBytes">0 B / 0 B</span>
+          <span id="progSpeed">速率：--</span>
+          <span id="progEta">剩余：--</span>
+        </div>
+      </div>
+
+      <div id="flashBanner" class="msg" hidden></div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div>
+          <span class="kicker">03 · LOGS & SERIAL MONITOR</span>
+          <h2>烧录日志与串口监视器</h2>
+        </div>
+        <div class="tabs" role="tablist">
+          <button id="tabLogBtn" type="button" class="tab-btn active">烧录日志</button>
+          <button id="tabMonBtn" type="button" class="tab-btn">串口监视器</button>
+        </div>
+      </div>
+
+      <div id="logPane" style="display:grid; gap:10px;">
+        <div class="row" style="justify-content:flex-end;">
+          <button id="copyLogBtn" type="button" class="secondary mini">复制日志</button>
+          <button id="clearLogBtn" type="button" class="secondary mini">清空日志</button>
+        </div>
+        <pre id="flashLog" class="console">[ready] 甘草 ESP32 网页高速烧录器已就绪（内核 esptool-js@0.7.1）。
+</pre>
+      </div>
+
+      <div id="monPane" hidden style="display:grid; gap:10px;">
+        <div class="row">
+          <select id="monBaud" style="width:140px;">
+            <option value="115200" selected>115200 bps</option>
+            <option value="74880">74880 bps</option>
+            <option value="460800">460800 bps</option>
+            <option value="921600">921600 bps</option>
+          </select>
+          <button id="monToggleBtn" type="button" class="mini">打开串口监视</button>
+          <button id="monResetBtn" type="button" class="secondary mini" disabled>复位查看启动日志</button>
+          <label class="chk" style="padding:6px 10px;">
+            <input id="monAutoScroll" type="checkbox" checked><span>自动滚屏</span>
+          </label>
+          <button id="monClearBtn" type="button" class="secondary mini">清空</button>
+        </div>
+        <pre id="monOutput" class="console"></pre>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

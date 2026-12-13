@@ -74,7 +74,7 @@
     }
 
     .wrap {
-      width: min(100%, 640px);
+      width: min(100%, 680px);
       margin: 0 auto;
       display: grid;
       gap: var(--spacing-lg);
@@ -129,17 +129,8 @@
       white-space: nowrap;
     }
 
-    .tag.ok {
-      background: var(--color-sage-pale);
-      color: var(--color-forest);
-      border-color: var(--color-olive);
-    }
-
-    .tag.warn {
-      background: var(--color-gold-pale);
-      color: var(--color-gold-deep);
-      border-color: var(--color-gold);
-    }
+    .tag.ok { background: var(--color-sage-pale); color: var(--color-forest); border-color: var(--color-olive); }
+    .tag.warn { background: var(--color-gold-pale); color: var(--color-gold-deep); border-color: var(--color-gold); }
 
     .card {
       background: var(--color-surface);
@@ -191,18 +182,8 @@
       padding: var(--spacing-sm);
     }
 
-    .stat-k {
-      color: var(--color-ash);
-      font-size: var(--text-eyebrow);
-      margin-bottom: var(--spacing-xxs);
-    }
-
-    .stat-v {
-      font-size: var(--text-ui);
-      font-weight: var(--font-weight-button);
-      font-variant-numeric: tabular-nums;
-      word-break: break-all;
-    }
+    .stat-k { color: var(--color-ash); font-size: var(--text-eyebrow); margin-bottom: var(--spacing-xxs); }
+    .stat-v { font-size: var(--text-ui); font-weight: var(--font-weight-button); font-variant-numeric: tabular-nums; word-break: break-all; }
 
     .notes {
       padding: var(--spacing-sm);
@@ -215,12 +196,7 @@
       word-break: break-word;
     }
 
-    .row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--spacing-xs);
-      align-items: center;
-    }
+    .row { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); align-items: center; }
 
     button, .btn-link {
       padding: var(--spacing-sm) var(--spacing-md);
@@ -250,7 +226,7 @@
       font-size: var(--text-caption);
     }
 
-    button:disabled { opacity: .45; cursor: not-allowed; }
+    button:disabled, .btn-link[aria-disabled="true"] { opacity: .45; pointer-events: none; cursor: not-allowed; }
 
     .msg {
       padding: var(--spacing-sm);
@@ -262,19 +238,9 @@
       word-break: break-word;
     }
 
-    .msg.err {
-      border-left-color: var(--color-error);
-      background: #fdf2f0;
-      color: var(--color-clay);
-    }
+    .msg.err { border-left-color: var(--color-error); background: #fdf2f0; color: var(--color-clay); }
 
-    .list {
-      list-style: none;
-      padding: 0;
-      margin: 0;
-      display: grid;
-      gap: var(--spacing-xs);
-    }
+    .list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--spacing-xs); }
 
     .list li {
       display: flex;
@@ -288,17 +254,8 @@
       flex-wrap: wrap;
     }
 
-    .hist-meta {
-      display: grid;
-      gap: var(--spacing-xxs);
-      min-width: 0;
-    }
-
-    .hint {
-      color: var(--color-ash);
-      font-size: var(--text-caption);
-      line-height: var(--leading-caption);
-    }
+    .hist-meta { display: grid; gap: var(--spacing-xxs); min-width: 0; flex: 1 1 260px; }
+    .hint { color: var(--color-ash); font-size: var(--text-caption); line-height: var(--leading-caption); }
 
     code {
       padding: 0 var(--spacing-xxs);
@@ -326,6 +283,7 @@
   <main class="wrap">
     <div class="row">
       <a href="../" class="btn-link secondary mini">← 返回 甘草的开源OTA 总览</a>
+      <a id="topFlasherLink" href="../flasher/" class="btn-link mini">⚡ 网页烧录器</a>
     </div>
 
     <header class="head">
@@ -356,18 +314,19 @@
       <div id="latestNotes" class="notes" hidden></div>
 
       <div class="row">
-        <button id="downloadBtn" type="button" disabled>校验并下载最新 .bin</button>
-        <button id="copyManifestBtn" type="button" class="secondary">复制 Manifest 地址</button>
+        <a id="usbFlashLink" href="../flasher/" class="btn-link" aria-disabled="true">⚡ 网页 USB 烧录</a>
+        <button id="downloadBtn" type="button" class="secondary" disabled>校验并下载最新 .bin</button>
+        <button id="copyManifestBtn" type="button" class="secondary mini">复制 Manifest 地址</button>
       </div>
 
-      <div id="hubMsg" class="msg">提示：下载时会自动在浏览器内计算 SHA-256，与清单一致后保存。</div>
+      <div id="hubMsg" class="msg">提示：下载与网页烧录均会在浏览器内自动校验 SHA-256，与清单一致后再保存或写入芯片。</div>
     </section>
 
     <section class="card">
       <div class="card-hd">
         <div>
-          <span class="kicker">02 · HOW TO UPGRADE</span>
-          <h2>两种无线升级方式</h2>
+          <span class="kicker">02 · UPGRADE & FLASH METHODS</span>
+          <h2>三种固件升级与烧录方式</h2>
         </div>
       </div>
       <div class="spotlight">
@@ -375,9 +334,11 @@
         <div class="hint">进入设备「配网」页或连上路由器后打开设备控制台，在「状态 → 无线固件升级」点击「检查云端更新 → 设备直连升级 (方式A)」，设备会直接通过 HTTPS 拉取此站点的最新固件并自动重启（带启动失败自动回滚保护）。</div>
       </div>
       <div class="notes">
-        <strong>方式 B：手机 / 电脑浏览器中转或离线刷入（设备无外网时）</strong><br>
+        <strong>方式 B：手机 / 电脑浏览器中转或离线无线刷入（设备无外网时）</strong><br>
         1. 若手机有蜂窝网络且连着设备热点，可直接打开设备控制台 <code>http://192.168.4.1/</code> 点击「检查云端更新 → 浏览器中转 (方式B)」；<br>
-        2. 若处于纯离线热点，先在本页点击「校验并下载最新 .bin」保存固件到手机/电脑，再连接设备热点打开 <code>http://192.168.4.1/</code>，在下方选择刚下载的 <code>.bin</code> 一键无线刷入。
+        2. 若处于纯离线热点，先在本页点击「校验并下载最新 .bin」保存固件，再连接设备热点打开 <code>http://192.168.4.1/</code> 选择本地 <code>.bin</code> 一键无线刷入。<br><br>
+        <strong>方式 C：网页版 ESP32 USB 串口烧录器（救砖 / 重刷 / 首次烧录）</strong><br>
+        桌面 Chrome / Edge 连接 USB 后点击本页「⚡ 网页 USB 烧录」，即可直接把选中版本写入 <code>0x10000</code>（默认同步重置 <code>otadata 0xE000</code>）；若为全新空白芯片，请在烧录器「本地 .bin 烧录」中刷入整包 <code>*_full.bin</code>（<code>0x0</code>）。
       </div>
     </section>
 
@@ -385,7 +346,7 @@
       <div class="card-hd">
         <div>
           <span class="kicker">03 · RELEASE HISTORY</span>
-          <h2>历史版本（支持回滚）</h2>
+          <h2>历史版本（支持回滚 / USB 重刷）</h2>
         </div>
       </div>
       <ul id="historyList" class="list">
@@ -396,6 +357,8 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
+    const topFlasherLink = $('topFlasherLink');
+    const usbFlashLink = $('usbFlashLink');
     const projHeading = $('projHeading');
     const projSub = $('projSub');
     const hubBadge = $('hubBadge');
@@ -412,6 +375,20 @@
     const historyList = $('historyList');
 
     let latestManifest = null;
+
+    function inferSlug(m) {
+      if (m && (m.slug || m.project)) return m.slug || m.project;
+      const parts = location.pathname.split('/').filter(Boolean);
+      return parts.length ? parts[parts.length - 1] : '';
+    }
+
+    function flasherUrl(slug, version) {
+      const qs = new URLSearchParams();
+      if (slug) qs.set('project', slug);
+      if (version) qs.set('version', version);
+      const q = qs.toString();
+      return q ? `../flasher/?${q}` : '../flasher/';
+    }
 
     function fmtBytes(n) {
       if (!n) return '0 B';
@@ -457,7 +434,7 @@
       }
     }
 
-    function renderHistory(items, projName) {
+    function renderHistory(items, projName, slug) {
       historyList.innerHTML = '';
       if (!Array.isArray(items) || items.length === 0) {
         const li = document.createElement('li');
@@ -478,13 +455,22 @@
         sub.textContent = `${pub}${it.notes ? ' · ' + it.notes : ''}`;
         left.append(title, sub);
 
+        const actions = document.createElement('div');
+        actions.className = 'row';
+
+        const flashA = document.createElement('a');
+        flashA.className = 'btn-link mini';
+        flashA.href = flasherUrl(slug, it.version);
+        flashA.textContent = '网页烧录';
+
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'secondary mini';
         btn.textContent = '下载 .bin';
         btn.addEventListener('click', () => downloadWithVerify(it, projName));
 
-        li.append(left, btn);
+        actions.append(flashA, btn);
+        li.append(left, actions);
         historyList.appendChild(li);
       });
     }
@@ -497,14 +483,18 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         const m = await res.json();
         latestManifest = m;
-        const proj = m.project || 'jdi_096';
+        const proj = m.project || m.slug || 'firmware';
+        const slug = inferSlug(m);
         document.title = `甘草的开源OTA · ${proj}`;
         projHeading.textContent = `${proj} 固件中心`;
         if (m.description) projSub.textContent = m.description;
+        topFlasherLink.href = flasherUrl(slug, '');
+        usbFlashLink.href = flasherUrl(slug, m.version || '');
+        usbFlashLink.setAttribute('aria-disabled', m.url ? 'false' : 'true');
         hubBadge.className = 'tag ok';
         hubBadge.textContent = `最新 ${m.version}`;
         latestVer.textContent = `版本 ${m.version}`;
-        latestTarget.textContent = `${proj} · ${(m.chip || 'esp32c3').toUpperCase()}`;
+        latestTarget.textContent = `${proj} · ${(m.chip || 'esp32').toUpperCase()}`;
         latestSize.textContent = fmtBytes(m.size || 0);
         latestDate.textContent = m.published_at ? m.published_at.replace('T', ' ').replace('Z', ' UTC') : '--';
         latestSha.textContent = m.sha256 ? (m.sha256.slice(0, 16) + '…') : '--';
@@ -515,7 +505,7 @@
           latestNotes.hidden = true;
         }
         downloadBtn.disabled = !m.url;
-        renderHistory(m.history || [], proj);
+        renderHistory(m.history || [], proj, slug);
       } catch (err) {
         hubBadge.className = 'tag warn';
         hubBadge.textContent = '未发布或读取失败';

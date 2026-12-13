@@ -74,7 +74,7 @@
     }
 
     .wrap {
-      width: min(100%, 840px);
+      width: min(100%, 880px);
       margin: 0 auto;
       display: grid;
       gap: var(--spacing-lg);
@@ -129,21 +129,12 @@
       white-space: nowrap;
     }
 
-    .tag.ok {
-      background: var(--color-sage-pale);
-      color: var(--color-forest);
-      border-color: var(--color-olive);
-    }
-
-    .tag.warn {
-      background: var(--color-gold-pale);
-      color: var(--color-gold-deep);
-      border-color: var(--color-gold);
-    }
+    .tag.ok { background: var(--color-sage-pale); color: var(--color-forest); border-color: var(--color-olive); }
+    .tag.warn { background: var(--color-gold-pale); color: var(--color-gold-deep); border-color: var(--color-gold); }
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: var(--spacing-md);
     }
 
@@ -199,18 +190,8 @@
       padding: var(--spacing-sm);
     }
 
-    .stat-k {
-      color: var(--color-ash);
-      font-size: var(--text-eyebrow);
-      margin-bottom: var(--spacing-xxs);
-    }
-
-    .stat-v {
-      font-size: var(--text-ui);
-      font-weight: var(--font-weight-button);
-      font-variant-numeric: tabular-nums;
-      word-break: break-all;
-    }
+    .stat-k { color: var(--color-ash); font-size: var(--text-eyebrow); margin-bottom: var(--spacing-xxs); }
+    .stat-v { font-size: var(--text-ui); font-weight: var(--font-weight-button); font-variant-numeric: tabular-nums; word-break: break-all; }
 
     .notes {
       padding: var(--spacing-sm);
@@ -223,12 +204,21 @@
       word-break: break-word;
     }
 
-    .row {
+    .spotlight {
+      padding: var(--spacing-md);
+      border-radius: var(--radius-md);
+      background: var(--color-ink-band-soft);
+      color: var(--color-on-dark);
       display: flex;
-      flex-wrap: wrap;
-      gap: var(--spacing-xs);
+      justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
+      gap: var(--spacing-sm);
     }
+
+    .spotlight .hint { color: var(--color-mute); }
+
+    .row { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); align-items: center; }
 
     button, .btn-link {
       padding: var(--spacing-sm) var(--spacing-md);
@@ -268,17 +258,8 @@
       word-break: break-word;
     }
 
-    .msg.err {
-      border-left-color: var(--color-error);
-      background: #fdf2f0;
-      color: var(--color-clay);
-    }
-
-    .hint {
-      color: var(--color-ash);
-      font-size: var(--text-caption);
-      line-height: var(--leading-caption);
-    }
+    .msg.err { border-left-color: var(--color-error); background: #fdf2f0; color: var(--color-clay); }
+    .hint { color: var(--color-ash); font-size: var(--text-caption); line-height: var(--leading-caption); }
 
     code {
       padding: 0 var(--spacing-xxs);
@@ -297,15 +278,24 @@
       <div>
         <span class="eyebrow">GANCAO OPEN OTA · MULTI-PROJECT HUB</span>
         <h1 id="siteTitle">甘草的开源OTA</h1>
-        <p class="subtitle">基于 GitHub Pages 的多项目统一无线固件分发中心 · 仅公开编译产物 .bin 与清单</p>
+        <p class="subtitle">基于 GitHub Pages 的多项目统一固件分发中心 · 支持云端 OTA 与网页 USB 直连烧录</p>
       </div>
       <div class="row">
+        <a href="./flasher/" class="btn-link mini">⚡ 网页烧录器 (USB)</a>
         <span id="hubBadge" class="tag">读取中…</span>
         <button id="refreshBtn" type="button" class="secondary mini">刷新</button>
       </div>
     </header>
 
-    <div id="hubMsg" class="msg">提示：每个项目拥有独立子目录与 <code>manifest.json</code>，支持设备直连 OTA 与浏览器校验下载。</div>
+    <section class="spotlight">
+      <div style="display:grid; gap:4px; min-width:240px;">
+        <strong>免安装工具 · 网页版 ESP32 高速烧录器已上线</strong>
+        <span class="hint">桌面 Chrome / Edge 连接 USB 即可直接刷写任意项目在线版本或本地 .bin（支持压缩传输 + 硬件 MD5 校验 + 串口监视）。</span>
+      </div>
+      <a href="./flasher/" class="btn-link">打开网页烧录器 →</a>
+    </section>
+
+    <div id="hubMsg" class="msg">提示：所有项目共享本分发中心，每个项目拥有独立目录、<code>manifest.json</code> 与历史版本库，支持设备无线 OTA、浏览器下载校验与 USB 网页烧录。</div>
 
     <section id="projectGrid" class="grid">
       <article class="card">
@@ -316,14 +306,34 @@
     <section class="card">
       <div class="card-hd">
         <div>
-          <span class="kicker">02 · MULTI-PROJECT SPEC</span>
-          <h2>新项目接入规范</h2>
+          <span class="kicker">02 · UPGRADE & FLASH METHODS</span>
+          <h2>三种固件升级与烧录方式</h2>
         </div>
       </div>
       <div class="notes">
-        1. 每个项目在仓库根目录拥有独立目录：<code>/&lt;project_slug&gt;/manifest.json</code>、<code>/&lt;project_slug&gt;/index.html</code> 与 <code>/&lt;project_slug&gt;/firmware/*.bin</code>；<br>
-        2. 硬件固件内配置自己的清单地址：<code>https://jie326513988.github.io/gancao-ota/&lt;project_slug&gt;/manifest.json</code>；<br>
-        3. 使用 <code>tools/ota_publish.py --project-slug &lt;slug&gt; --hub-template tools/ota_pages/hub_index.html</code> 发布时，会自动保留其它已有项目并更新本总览页。
+<strong>方式 A · 设备直连云端升级（OTA）</strong>
+设备连网后打开配网网页「状态 → 无线固件升级」，点击检查并启动方式 A；设备通过 HTTPS 拉取本项目 <code>manifest.json</code> 与最新 <code>.bin</code> 自动刷写并带失败回滚保护。
+
+<strong>方式 B · 浏览器中转 / 离线无线刷入（OTA）</strong>
+设备无外网时，可通过手机/电脑浏览器拉取云端或本地已校验的 <code>.bin</code>，连接设备热点 <code>http://192.168.4.1/</code> 完成无线推送。
+
+<strong>方式 C · 网页版 ESP32 USB 高速烧录器（救砖 / 首次刷机 / 串口调试）</strong>
+打开 <a href="./flasher/"><code>/flasher/</code></a>，可直接选定平台项目与版本并自动同步重置 <code>otadata (0xE000)</code> 一键高速烧录；全新空白芯片请在烧录器「本地 .bin 烧录」中刷入工程打包的整包 <code>*_full.bin</code>（<code>0x0</code>）。
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-hd">
+        <div>
+          <span class="kicker">03 · MULTI-PROJECT SPEC</span>
+          <h2>多项目接入规范</h2>
+        </div>
+      </div>
+      <div class="notes">
+1. 每个项目在仓库根目录拥有独立目录：<code>/&lt;project_slug&gt;/manifest.json</code>、<code>/&lt;project_slug&gt;/index.html</code> 与 <code>/&lt;project_slug&gt;/firmware/*.bin</code>；
+2. 当前已接入 <code>jdi_096</code>（ESP32-C3 · 4MB 双槽 OTA）与 <code>mini_2812</code>（ESP32-S3 · 16MB 双槽 OTA + LittleFS）；
+3. 硬件固件内配置对应项目清单地址：<code>https://jie326513988.github.io/gancao-ota/&lt;project_slug&gt;/manifest.json</code>；
+4. 使用 <code>tools/ota_publish.py --project-slug &lt;slug&gt; --hub-template tools/ota_pages/hub_index.html</code> 发布新版本时，会自动合并 <code>projects.json</code> 并保留其它已有项目。
       </div>
     </section>
   </main>
@@ -460,10 +470,15 @@
         enterLink.href = `./${encodeURIComponent(p.slug)}/`;
         enterLink.textContent = '进入项目页 / 历史版本';
 
+        const flashLink = document.createElement('a');
+        flashLink.className = 'btn-link secondary';
+        flashLink.href = `./flasher/?project=${encodeURIComponent(p.slug)}`;
+        flashLink.textContent = '⚡ 网页烧录';
+
         const dlBtn = document.createElement('button');
         dlBtn.type = 'button';
-        dlBtn.className = 'secondary';
-        dlBtn.textContent = '下载最新 .bin';
+        dlBtn.className = 'secondary mini';
+        dlBtn.textContent = '下载 .bin';
         dlBtn.addEventListener('click', () => downloadItem(p));
 
         const copyBtn = document.createElement('button');
@@ -480,7 +495,7 @@
           }
         });
 
-        row.append(enterLink, dlBtn, copyBtn);
+        row.append(enterLink, flashLink, dlBtn, copyBtn);
         card.appendChild(row);
         projectGrid.appendChild(card);
       });
