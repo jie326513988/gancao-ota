@@ -1,6 +1,6 @@
 {
   "site_title": "甘草酸不酸的OTA",
-  "updated_at": "2026-12-14T05:50:59Z",
+  "updated_at": "2026-12-14T12:55:07Z",
   "projects": [
     {
       "slug": "jdi_096",
@@ -8,19 +8,19 @@
       "title": "赛博挂坠",
       "description": "ESP32-C3 0.96寸 JDI 反射屏挂件",
       "chip": "esp32c3",
-      "version": "26121401",
-      "size": 1545968,
-      "sha256": "b4eb3ef7ecf8375c2a2ea62be00d5346615c3cf820ae276358e40869cd9eed3c",
-      "published_at": "2026-12-14T05:50:59Z",
-      "notes": "26121401发布",
-      "url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121401.bin",
+      "version": "26121402",
+      "size": 1443248,
+      "sha256": "41d35f9d1302f362750a75eec66e967bb91c3e7d66d71e5f5c578da864aacef0",
+      "published_at": "2026-12-14T12:55:07Z",
+      "notes": "26121402 优化UI",
+      "url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121402.bin",
       "manifest_url": "https://jie326513988.github.io/gancao-ota/jdi_096/manifest.json",
       "page_url": "https://jie326513988.github.io/gancao-ota/jdi_096/",
       "hardware_url": "https://oshwhub.com/jie326513988/cyber-pendant",
       "hardware_summary": "基于 ESP32-C3（4MB Flash）、0.96 寸 JDI 低功耗反射屏与侧边拨轮，原理图、PCB 与外壳资料均开源在立创开源广场。",
-      "full_url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121401-full.bin",
-      "full_size": 1611504,
-      "full_sha256": "1325eea7d2525cfa294277215dd75ced8147919ec5808b7857436aea0e3a60d5"
+      "full_url": "https://jie326513988.github.io/gancao-ota/jdi_096/firmware/jdi_096-26121402-full.bin",
+      "full_size": 1508784,
+      "full_sha256": "e2c173545ba2d46ba0b9e65108056e266b8e6a1e00a554f915deb986e250f68b"
     },
     {
       "slug": "mini_2812",
