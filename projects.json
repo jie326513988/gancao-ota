@@ -1,7 +1,27 @@
 {
   "site_title": "甘草酸不酸的OTA",
-  "updated_at": "2026-12-15T04:51:36Z",
+  "updated_at": "2026-12-15T08:37:12Z",
   "projects": [
+    {
+      "slug": "mini_2812",
+      "project": "mini_2812",
+      "title": "迷你幻彩点阵 16×16",
+      "description": "ESP32-S3 16x16 像素灯板",
+      "chip": "esp32s3",
+      "version": "26121501",
+      "size": 1975488,
+      "sha256": "a57ff35e3f0a6e8fd6a302681ca1f13b297c3b33d3264587d29c1ee3a067c55b",
+      "published_at": "2026-12-15T08:37:12Z",
+      "notes": "chore(ota): 同步多平台固件中心总览页模板",
+      "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121501.bin",
+      "manifest_url": "https://jie326513988.github.io/gancao-ota/mini_2812/manifest.json",
+      "page_url": "https://jie326513988.github.io/gancao-ota/mini_2812/",
+      "hardware_url": "https://oshwhub.com/jie326513988/mi-ni-dian-zhen-ws2812",
+      "hardware_summary": "基于 ESP32-S3（16MB Flash）与 16×16 WS2812 全彩点阵，原理图、PCB 与外壳资料均开源在立创开源广场。",
+      "full_url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121501-full.bin",
+      "full_size": 2041024,
+      "full_sha256": "d06fde98c97c784ef388aa0975076137b1f656da6faa5ea834ff63049dc17ade"
+    },
     {
       "slug": "watch_nrf52832",
       "project": "watch_nrf52832",
@@ -32,26 +52,6 @@
       "full_size": 970768,
       "full_sha256": "a03d6379712c86ed8c7f96a351a74a9aa59a5c47e7b01078b7422b1f00a0c1b9",
       "full_filename": "watch_nrf52832-26121503-full.hex"
-    },
-    {
-      "slug": "mini_2812",
-      "project": "mini_2812",
-      "title": "迷你幻彩点阵 16×16",
-      "description": "ESP32-S3 16x16 像素灯板",
-      "chip": "esp32s3",
-      "version": "26121401",
-      "size": 1965584,
-      "sha256": "2e1cf65ae3e2227586d34a7c755ffca44094a3a5ba19daf335c8b9f7b2452389",
-      "published_at": "2026-12-14T13:42:54Z",
-      "notes": "修正MPU6050自动旋转方向问题",
-      "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121401.bin",
-      "manifest_url": "https://jie326513988.github.io/gancao-ota/mini_2812/manifest.json",
-      "page_url": "https://jie326513988.github.io/gancao-ota/mini_2812/",
-      "hardware_url": "https://oshwhub.com/jie326513988/mi-ni-dian-zhen-ws2812",
-      "hardware_summary": "基于 ESP32-S3（16MB Flash）与 16×16 WS2812 全彩点阵，原理图、PCB 与外壳资料均开源在立创开源广场。",
-      "full_url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121401-full.bin",
-      "full_size": 2031120,
-      "full_sha256": "f47284fcae6d8eb05ee53349028e16ea7930a3e6f7cc6b0e43cd41a9615a4553"
     },
     {
       "slug": "jdi_096",
