@@ -1,6 +1,6 @@
 {
   "site_title": "甘草酸不酸的OTA",
-  "updated_at": "2026-12-15T08:59:20Z",
+  "updated_at": "2026-12-15T12:12:01Z",
   "projects": [
     {
       "slug": "mini_2812",
@@ -8,19 +8,19 @@
       "title": "迷你幻彩点阵 16×16",
       "description": "ESP32-S3 16x16 像素灯板",
       "chip": "esp32s3",
-      "version": "26121502",
-      "size": 1974544,
-      "sha256": "6fb922ba1422533dd264ef3164c10ebe3fff1aeb1bd66bde1f05f418389f9f0c",
-      "published_at": "2026-12-15T08:59:20Z",
-      "notes": "chore(ota): 同步多平台固件中心总览页模板",
-      "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121502.bin",
+      "version": "26121503",
+      "size": 1973936,
+      "sha256": "a22fb1af9d9c04e857fbb3ed7a53c404edb85b6729aaf830432e0c706320209f",
+      "published_at": "2026-12-15T12:12:01Z",
+      "notes": "feat(clock): 全面优化美化 10 款时钟表盘动效并更新版本号至 26121503",
+      "url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121503.bin",
       "manifest_url": "https://jie326513988.github.io/gancao-ota/mini_2812/manifest.json",
       "page_url": "https://jie326513988.github.io/gancao-ota/mini_2812/",
       "hardware_url": "https://oshwhub.com/jie326513988/mi-ni-dian-zhen-ws2812",
       "hardware_summary": "基于 ESP32-S3（16MB Flash）与 16×16 WS2812 全彩点阵，原理图、PCB 与外壳资料均开源在立创开源广场。",
-      "full_url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121502-full.bin",
-      "full_size": 2040080,
-      "full_sha256": "d189eeee6f11ab0f197d7662466261e5fa95b815ab663dd5c7098e0ad933edf8"
+      "full_url": "https://jie326513988.github.io/gancao-ota/mini_2812/firmware/mini_2812-26121503-full.bin",
+      "full_size": 2039472,
+      "full_sha256": "19b530799fcc3a3c222b896d6a6d48dc4035c728154e97f8a89a2c1d5357c87e"
     },
     {
       "slug": "watch_nrf52832",
