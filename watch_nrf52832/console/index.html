@@ -121,6 +121,8 @@
     <div class="header-actions">
       <input id="blePass" type="password" placeholder="蓝牙口令" value="watch52832" title="AES-128-GCM 共享口令（默认 watch52832）" />
       <span id="connBadge" class="badge">未连接</span>
+      <button id="btnIdentify" disabled title="触发当前手表亮屏震动确认物理目标">震动寻表</button>
+      <button id="btnEditAlias" disabled title="为当前手表设置本地备注名称">备注</button>
       <button id="btnConnect" class="primary">连接手表</button>
       <button id="btnConnectAll" title="当默认过滤扫不到时使用全设备扫描">扫描全部</button>
       <button id="btnDisconnect" disabled>断开</button>
@@ -245,6 +247,60 @@
 
   <section class="card">
     <div class="card-head">
+      <h2>自定义表盘插件管理 (0x16 / 0x87 · .wfp)</h2>
+      <span id="wfStatus" class="hint">未就绪</span>
+    </div>
+    <div class="row">
+      <label style="flex:2 1 220px">本地表盘插件 (.wfp)
+        <input id="wfFile" type="file" accept=".wfp" />
+      </label>
+      <label style="flex:0 0 110px">目标槽位
+        <select id="wfSlot">
+          <option value="0">Slot 0</option>
+          <option value="1">Slot 1</option>
+          <option value="2">Slot 2</option>
+          <option value="3">Slot 3</option>
+          <option value="4">Slot 4</option>
+          <option value="5">Slot 5</option>
+          <option value="6">Slot 6</option>
+          <option value="7">Slot 7</option>
+          <option value="8">Slot 8</option>
+          <option value="9">Slot 9</option>
+          <option value="10">Slot 10</option>
+          <option value="11">Slot 11</option>
+        </select>
+      </label>
+      <label class="chk" style="flex:0 0 auto"><input id="wfActivate" type="checkbox" checked /> 安装后立即启用</label>
+    </div>
+    <div id="wfFileInfo" class="hint">选择 sdk/dist/*.wfp 后可预览名称、RAM/Flash 占用并无线安装到外挂 Flash（12 槽位 × 16 KB）。</div>
+    <div class="row">
+      <button id="btnWfList" disabled>刷新表盘列表</button>
+      <button id="btnWfInstall" class="primary" disabled>无线安装表盘 (.wfp)</button>
+      <button id="btnWfAbort" class="danger" disabled>取消</button>
+      <button id="btnWfBuiltin0" disabled>切回默认波普表盘</button>
+    </div>
+    <progress id="wfProg" value="0" max="100" style="width:100%; height:14px"></progress>
+    <div style="overflow-x:auto">
+      <table style="width:100%; border-collapse:collapse; font-size:12px">
+        <thead>
+          <tr style="text-align:left; border-bottom:1px solid var(--border); color:var(--muted)">
+            <th style="padding:4px 6px">槽位</th>
+            <th style="padding:4px 6px">状态</th>
+            <th style="padding:4px 6px">表盘名称</th>
+            <th style="padding:4px 6px">大小</th>
+            <th style="padding:4px 6px">CRC32</th>
+            <th style="padding:4px 6px">操作</th>
+          </tr>
+        </thead>
+        <tbody id="wfSlotBody">
+          <tr><td colspan="6" class="hint" style="padding:6px">连接手表后点击「刷新表盘列表」</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
       <h2>固件 BLE 极速无线升级 (0x15 / 0x86 · MCUboot 自动回滚)</h2>
       <span id="fwOtaStatus" class="hint">未就绪</span>
     </div>
@@ -352,9 +408,10 @@
   let dbgStreaming = false;
   let txBusy = Promise.resolve(), rxBusy = Promise.resolve();
   let aesKey = null, sessionNonce = null, txSeq = 0, rxSeq = 0;
-  let helloWaiter = null, fontWaiter = null, fwWaiter = null;
+  let helloWaiter = null, fontWaiter = null, fwWaiter = null, wfWaiter = null;
   let fontOtaRunning = false, fontAbortReq = false;
   let fwOtaRunning = false, fwAbortReq = false;
+  let wfOtaRunning = false, wfAbortReq = false;
   let cloudManifest = null, cloudExtFont = null;
   const fwDec = new TextDecoder('utf-8', { fatal: false });
 
@@ -392,14 +449,55 @@
     return out;
   }
 
+  function loadWebAliases() {
+    try {
+      const raw = JSON.parse(localStorage.getItem('watch_ble_aliases_v1') || '{}');
+      return (raw && typeof raw === 'object') ? raw : {};
+    } catch (_e) {
+      return {};
+    }
+  }
+
+  function getDeviceAliasKey() {
+    if (!device) return '';
+    const n = (device.name || '').trim();
+    if (n && n !== 'WatchNrf52832') return n;
+    return device.id || n || 'Watch';
+  }
+
+  function getDeviceAlias() {
+    const k = getDeviceAliasKey();
+    if (!k) return '';
+    return loadWebAliases()[k] || '';
+  }
+
+  function formatConnectedLabel(nameOverride = '') {
+    const devName = nameOverride || (device && device.name) || 'Watch';
+    const alias = getDeviceAlias();
+    return alias ? `${alias} · ${devName}` : devName;
+  }
+
+  function refreshConnBadge() {
+    if (!rxChar) return;
+    $('connBadge').textContent = `🔒 ${formatConnectedLabel()} (AES-GCM)`;
+  }
+
+  function confirmWriteTarget(actionLabel, detail) {
+    const target = formatConnectedLabel();
+    const msg = `确认向以下手表写入数据？\n\n目标手表: ${target}\n操作: ${actionLabel}\n内容: ${detail}`;
+    return window.confirm(msg);
+  }
+
   function setConnectedUi(ok, name = '') {
     const b = $('connBadge');
-    b.textContent = ok ? `🔒 ${name || 'Watch'} (AES-GCM)` : '未连接';
+    b.textContent = ok ? `🔒 ${formatConnectedLabel(name)} (AES-GCM)` : '未连接';
     b.className = ok ? 'badge ok' : 'badge';
     $('btnConnect').disabled = ok;
     $('btnConnectAll').disabled = ok;
     $('btnDisconnect').disabled = !ok;
-    for (const id of ['btnPoll', 'btnTime', 'btnNotify', 'btnBikeSend', 'btnDemo', 'btnGps', 'btnBikeStop', 'btnCmpPoll', 'btnCmpOnce', 'btnCmpRecal', 'btnCmpStop', 'btnDbgStream', 'btnDbgSysInfo', 'btnDbgHrStart', 'btnDbgHrStop', 'btnDbgClearBuf', 'btnDbgReboot', 'btnFontInfo', 'btnFontVerify', 'btnFontFlash', 'btnFwInfo', 'btnFwFlash']) {
+    $('btnIdentify').disabled = !ok;
+    $('btnEditAlias').disabled = !ok;
+    for (const id of ['btnPoll', 'btnTime', 'btnNotify', 'btnBikeSend', 'btnDemo', 'btnGps', 'btnBikeStop', 'btnCmpPoll', 'btnCmpOnce', 'btnCmpRecal', 'btnCmpStop', 'btnDbgStream', 'btnDbgSysInfo', 'btnDbgHrStart', 'btnDbgHrStop', 'btnDbgClearBuf', 'btnDbgReboot', 'btnFontInfo', 'btnFontVerify', 'btnFontFlash', 'btnFwInfo', 'btnFwFlash', 'btnWfList', 'btnWfInstall', 'btnWfBuiltin0']) {
       $(id).disabled = !ok;
     }
     $('btnFwCloudFlash').disabled = !(ok && cloudManifest && fontChar);
@@ -409,17 +507,22 @@
       fontChar = null;
       fontOtaRunning = false; fontAbortReq = false;
       fwOtaRunning = false; fwAbortReq = false;
+      wfOtaRunning = false; wfAbortReq = false;
       $('btnFontAbort').disabled = true;
       $('btnFwAbort').disabled = true;
+      $('btnWfAbort').disabled = true;
       $('fontStatus').textContent = '未就绪';
       $('fwOtaStatus').textContent = '未就绪';
+      $('wfStatus').textContent = '未就绪';
       $('fwCurVer').textContent = '--';
       $('fwBootState').textContent = '--';
+      $('wfSlotBody').innerHTML = '<tr><td colspan="6" class="hint" style="padding:6px">连接手表后点击「刷新表盘列表」</td></tr>';
       dbgStreaming = false;
       $('btnDbgStream').textContent = '开启实时日志';
       if (helloWaiter) { helloWaiter.reject(new Error('disconnected')); helloWaiter = null; }
       if (fontWaiter) { fontWaiter.reject(new Error('disconnected')); fontWaiter = null; }
       if (fwWaiter) { fwWaiter.reject(new Error('disconnected')); fwWaiter = null; }
+      if (wfWaiter) { wfWaiter.reject(new Error('disconnected')); wfWaiter = null; }
       stopDemo();
       stopGps();
       stopCmpPoll();
@@ -630,6 +733,13 @@
         fwWaiter = null;
         w.resolve(payload);
       }
+    } else if (u8[2] === 0x87 && u8.length >= 4 + u8[3]) {
+      const payload = u8.slice(4, 4 + u8[3]);
+      if (wfWaiter) {
+        const w = wfWaiter;
+        wfWaiter = null;
+        w.resolve(payload);
+      }
     }
     return u8[2];
   }
@@ -668,7 +778,7 @@
           const innerType = handleInnerFrame(inner);
           const muteCmp = innerType === 0x83 && cmpTimer !== null && !$('cmpLogHex').checked;
           const muteDbg = innerType === 0x84 && $('dbgMuteHex').checked;
-          const muteFont = (innerType === 0x85 && fontOtaRunning) || (innerType === 0x86 && fwOtaRunning);
+          const muteFont = (innerType === 0x85 && fontOtaRunning) || (innerType === 0x86 && fwOtaRunning) || (innerType === 0x87 && wfOtaRunning);
           if (!muteCmp && !muteDbg && !muteFont) log(`RX (${u8.length}B): ${hex(u8)}`);
         } catch (e) {
           log('RX 解密失败：口令错误或数据被篡改');
@@ -735,13 +845,16 @@
       setConnectedUi(true, device.name);
       $('fontStatus').textContent = fontChar ? '高速通道已就绪' : '固件无高速通道';
       $('fwOtaStatus').textContent = fontChar ? '待查询' : '固件无高速通道';
+      $('wfStatus').textContent = fontChar ? '待查询' : '固件无高速通道';
       $('btnFontFlash').disabled = !fontChar;
       $('btnFwFlash').disabled = !fontChar;
+      $('btnWfInstall').disabled = !fontChar;
       $('btnFwCloudFlash').disabled = !(cloudManifest && fontChar);
       $('btnFontCloudFlash').disabled = !(cloudExtFont && fontChar);
       log(`🔒 会话加密就绪 (nonce=${hex(sessionNonce)})，读取状态...`);
       await sendFrame(frame(0x10, new Uint8Array(0)));
       queryFwInfo().catch(() => {});
+      refreshWfList().catch(() => {});
       if (cloudExtFont) { queryFontInfo().catch(() => {}); }
       if ($('dbgAutoLog').checked) {
         dbgStreaming = true;
@@ -789,16 +902,41 @@
     return bytes.slice(0, n);
   }
 
-  function sendNotify() {
-    const t = clipUtf8($('ntTitle').value, 28);
-    const b = clipUtf8($('ntBody').value, 60);
+  function sendNotifyPayload(titleStr, bodyStr, accentVal) {
+    const t = clipUtf8(titleStr, 28);
+    const b = clipUtf8(bodyStr, 60);
     const buf = new Uint8Array(3 + t.length + b.length);
-    buf[0] = parseInt($('ntAccent').value, 10) & 0x07;
+    buf[0] = accentVal & 0x07;
     buf[1] = t.length;
     buf[2] = b.length;
     buf.set(t, 3);
     buf.set(b, 3 + t.length);
     return sendFrame(frame(0x02, buf));
+  }
+
+  function sendNotify() {
+    return sendNotifyPayload($('ntTitle').value, $('ntBody').value, parseInt($('ntAccent').value, 10));
+  }
+
+  async function identifyConnectedWatch() {
+    const disp = formatConnectedLabel();
+    await sendNotifyPayload('蓝牙定位', disp, 3);
+    log(`已发送震动亮屏定位通知 -> ${disp}`);
+  }
+
+  function editConnectedAlias() {
+    const key = getDeviceAliasKey();
+    if (!key) return;
+    const map = loadWebAliases();
+    const cur = map[key] || '';
+    const next = window.prompt(`为当前手表 (${key}) 设置本地备注名（留空清除）：`, cur);
+    if (next === null) return;
+    const trimmed = next.trim();
+    if (trimmed) map[key] = trimmed;
+    else delete map[key];
+    localStorage.setItem('watch_ble_aliases_v1', JSON.stringify(map));
+    refreshConnBadge();
+    log(trimmed ? `已保存设备备注: ${key} -> ${trimmed}` : `已清除设备备注: ${key}`);
   }
 
   function buildBikeFrame(activeOverride = null, autoOpenOverride = null) {
@@ -1002,6 +1140,10 @@
 
   function fwCmd(payload, timeoutMs = 12000, quiet = true) {
     return otaCmd(0x15, payload, (w) => { fwWaiter = w; }, '固件OTA', timeoutMs, quiet);
+  }
+
+  function wfCmd(payload, timeoutMs = 10000, quiet = true) {
+    return otaCmd(0x16, payload, (w) => { wfWaiter = w; }, '表盘插件', timeoutMs, quiet);
   }
 
   function parseFontInfo(rsp) {
@@ -1237,6 +1379,10 @@
     if (!fontChar) { log('当前固件不支持高速字库特征'); return; }
     if (fontOtaRunning || fwOtaRunning) { log('已有无线传输正在进行'); return; }
     const meta = validateWfntBytes(u8);
+    if (!confirmWriteTarget(label, `${meta.glyphs} 字, ${(u8.length / 1024).toFixed(1)} KB`)) {
+      log('已取消外挂字库烧录');
+      return;
+    }
 
     fontOtaRunning = true;
     fontAbortReq = false;
@@ -1319,6 +1465,10 @@
     if (!fontChar) { log('当前固件不支持高速数据特征'); return; }
     if (fontOtaRunning || fwOtaRunning) { log('已有无线传输正在进行'); return; }
     const meta = validateMcubootBytes(u8);
+    if (!confirmWriteTarget(label, `版本 ${meta.ver}, ${(u8.length / 1024).toFixed(1)} KB`)) {
+      log('已取消固件 OTA 烧录');
+      return;
+    }
 
     fwOtaRunning = true;
     fwAbortReq = false;
@@ -1389,6 +1539,186 @@
     return flashFwBytes(u8, '本地固件 OTA');
   }
 
+  function validateWfpBytes(u8) {
+    if (u8.length < 64 || u8.length > 16384) {
+      throw new Error(`插件大小异常: ${u8.length} B (上限 16384 B)`);
+    }
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const magic = dv.getUint32(0, true);
+    const abiVer = dv.getUint16(4, true);
+    const flags = dv.getUint16(6, true);
+    const loadSize = dv.getUint32(8, true);
+    const bssSize = dv.getUint32(12, true);
+    const entryOff = dv.getUint32(16, true);
+    const relocOff = dv.getUint32(20, true);
+    const relocCnt = dv.getUint32(24, true);
+    const hdrCrc = dv.getUint32(36, true);
+    const totalSize = dv.getUint32(40, true);
+    if (magic !== 0x31504657 || abiVer !== 1 || totalSize !== u8.length) {
+      throw new Error('无效的 WFP1 表盘插件头');
+    }
+    if (loadSize < 4 || loadSize + bssSize > 16384 || entryOff >= loadSize || relocOff < 64 + loadSize || relocOff + relocCnt * 4 > totalSize) {
+      throw new Error('WFP1 内存/重定位边界非法');
+    }
+    const calcPayloadCrc = crc32(u8, 64, totalSize);
+    if (calcPayloadCrc !== hdrCrc) {
+      throw new Error(`WFP1 CRC32 不匹配 (0x${calcPayloadCrc.toString(16)} != 0x${hdrCrc.toString(16)})`);
+    }
+    let nameEnd = 44;
+    while (nameEnd < 64 && u8[nameEnd] !== 0) nameEnd++;
+    const name = dec.decode(u8.subarray(44, nameEnd)) || 'Plugin';
+    return { name, abiVer, flags, loadSize, bssSize, totalSize, hdrCrc, wholeCrc: crc32(u8, 0, totalSize) };
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  async function refreshWfList() {
+    const lr = await wfCmd(new Uint8Array([0x01]), 5000, false);
+    if (lr.length < 12 || lr[1] !== 0) throw new Error(`LIST 失败 (${lr[1]})`);
+    const maxSlots = lr[2];
+    const activeStyle = lr[3];
+    const slotKb = lr[4];
+    const body = $('wfSlotBody');
+    body.innerHTML = '';
+    for (let slot = 0; slot < maxSlots; slot++) {
+      const sr = await wfCmd(new Uint8Array([0x09, slot]), 5000, true);
+      if (sr.length < 34 || sr[1] !== 0) continue;
+      const dv = new DataView(sr.buffer, sr.byteOffset, sr.byteLength);
+      const valid = sr[3] !== 0;
+      const tot = dv.getUint32(6, true);
+      const crc = dv.getUint32(10, true);
+      let ne = 14;
+      while (ne < 34 && sr[ne] !== 0) ne++;
+      const name = valid ? (dec.decode(sr.subarray(14, ne)) || `Slot ${slot}`) : '--';
+      const isAct = valid && (activeStyle === 3 + slot);
+      const tr = document.createElement('tr');
+      tr.style.borderBottom = '1px solid var(--border)';
+      tr.innerHTML = `<td style="padding:5px 6px">#${slot}</td>` +
+        `<td style="padding:5px 6px">${isAct ? '<span class="badge ok">当前启用</span>' : (valid ? '已安装' : '<span class="hint">空</span>')}</td>` +
+        `<td style="padding:5px 6px"><strong>${escHtml(name)}</strong></td>` +
+        `<td style="padding:5px 6px">${valid ? `${(tot / 1024).toFixed(1)}/${slotKb} KB` : '--'}</td>` +
+        `<td style="padding:5px 6px; font-family:monospace">${valid ? '0x' + crc.toString(16).padStart(8, '0') : '--'}</td>` +
+        `<td style="padding:5px 6px; white-space:nowrap">` +
+        `<button data-wf-act="${slot}" ${valid ? '' : 'disabled'} style="margin-right:4px">启用</button>` +
+        `<button data-wf-del="${slot}" class="danger" ${valid ? '' : 'disabled'}>删除</button>` +
+        `</td>`;
+      body.appendChild(tr);
+    }
+    body.querySelectorAll('[data-wf-act]').forEach((b) => {
+      b.onclick = async () => {
+        const sl = Number(b.getAttribute('data-wf-act'));
+        const r = await wfCmd(new Uint8Array([0x0B, 3 + sl]), 5000, false);
+        if (r[1] !== 0) log(`启用 Slot ${sl} 失败 (${r[1]})`);
+        else { log(`已切换至 Slot ${sl} 表盘`); await refreshWfList(); }
+      };
+    });
+    body.querySelectorAll('[data-wf-del]').forEach((b) => {
+      b.onclick = async () => {
+        const sl = Number(b.getAttribute('data-wf-del'));
+        const r = await wfCmd(new Uint8Array([0x0A, sl]), 8000, false);
+        if (r[1] !== 0) log(`删除 Slot ${sl} 失败 (${r[1]})`);
+        else { log(`已擦除 Slot ${sl} 表盘`); await refreshWfList(); }
+      };
+    });
+    $('wfStatus').textContent = activeStyle >= 3 ? `当前: Slot ${activeStyle - 3}` : `当前: 内置样式 #${activeStyle}`;
+  }
+
+  async function installWfBytes(slot, u8, activate) {
+    if (!rxChar || !fontChar) { log('请先连接手表（需高速数据通道）'); return; }
+    if (fontOtaRunning || fwOtaRunning || wfOtaRunning) { log('已有无线传输在进行中'); return; }
+    let meta;
+    try { meta = validateWfpBytes(u8); } catch (e) { log(e.message); $('wfStatus').textContent = e.message; return; }
+    if (!confirmWriteTarget('安装表盘插件', `「${meta.name}」-> Slot #${slot} (${(u8.length / 1024).toFixed(1)} KB)`)) {
+      log('已取消表盘插件安装');
+      return;
+    }
+
+    wfOtaRunning = true; wfAbortReq = false;
+    $('btnWfAbort').disabled = false;
+    $('btnWfInstall').disabled = true;
+    $('btnWfList').disabled = true;
+    $('wfProg').value = 0;
+    let active = false;
+    try {
+      const bReq = new Uint8Array(6);
+      bReq[0] = 0x02; bReq[1] = slot;
+      new DataView(bReq.buffer).setUint32(2, u8.length, true);
+      const bRsp = await wfCmd(bReq, 8000, false);
+      if (bRsp.length < 12 || bRsp[1] !== 0) throw new Error(`BEGIN 失败 (${bRsp[1]})`);
+      active = true;
+      const bdv = new DataView(bRsp.buffer, bRsp.byteOffset, bRsp.byteLength);
+      const attMtu = bdv.getUint16(4, true);
+      const chunkSize = Math.min(240, Math.max(16, (attMtu - 5) & ~3));
+
+      const stReq = new Uint8Array(9);
+      const sdv = new DataView(stReq.buffer);
+      stReq[0] = 0x05;
+      sdv.setUint32(1, 0, true);
+      sdv.setUint16(5, u8.length, true);
+      sdv.setUint16(7, chunkSize, true);
+      const stRsp = await wfCmd(stReq, 6000);
+      if (stRsp[1] !== 0) throw new Error(`BLK_START 失败 (${stRsp[1]})`);
+      const nchunks = new DataView(stRsp.buffer, stRsp.byteOffset, stRsp.byteLength).getUint16(2, true);
+
+      const blkCrc = crc32(u8, 0, u8.length);
+      let pending = Array.from({ length: nchunks }, (_, idx) => idx);
+      let okBlk = false;
+      for (let rnd = 0; rnd < 6; rnd++) {
+        for (let i = 0; i < pending.length; i++) {
+          if (wfAbortReq) throw new Error('用户取消');
+          const seq = pending[i];
+          const s = seq * chunkSize;
+          const e = Math.min(u8.length, s + chunkSize);
+          await writeHighSpeedChunk(seq, u8.subarray(s, e));
+          $('wfProg').value = ((i + 1) * 90) / Math.max(1, pending.length);
+        }
+        const cReq = new Uint8Array(10);
+        const cdv = new DataView(cReq.buffer);
+        cReq[0] = 0x06;
+        cdv.setUint32(1, 0, true);
+        cdv.setUint32(5, blkCrc, true);
+        cReq[9] = 0;
+        const cRsp = await wfCmd(cReq, 12000);
+        if (cRsp[1] === 0) { okBlk = true; break; }
+        if (cRsp[1] === 2) {
+          const mcnt = cRsp[2];
+          const mdv = new DataView(cRsp.buffer, cRsp.byteOffset, cRsp.byteLength);
+          pending = [];
+          for (let m = 0; m < mcnt; m++) pending.push(mdv.getUint16(3 + m * 2, true));
+          continue;
+        }
+        throw new Error(`BLK_COMMIT 失败 (${cRsp[1]})`);
+      }
+      if (!okBlk) throw new Error('插件分块写入重试耗尽');
+
+      const fReq = new Uint8Array(11);
+      const fdv = new DataView(fReq.buffer);
+      fReq[0] = 0x07; fReq[1] = slot;
+      fdv.setUint32(2, u8.length, true);
+      fdv.setUint32(6, meta.wholeCrc, true);
+      fReq[10] = activate ? 1 : 0;
+      const fRsp = await wfCmd(fReq, 12000, false);
+      if (fRsp[1] !== 0) throw new Error(`FINISH 校验失败 (${fRsp[1]})`);
+      active = false;
+      $('wfProg').value = 100;
+      $('wfStatus').textContent = `已安装到 Slot ${slot}: ${meta.name}`;
+      log(`表盘插件「${meta.name}」安装成功 (Slot ${slot}, ${u8.length} B)`);
+      await refreshWfList();
+    } catch (err) {
+      if (active && rxChar) { try { await wfCmd(new Uint8Array([0x08]), 3000, false); } catch (_e) {} }
+      $('wfStatus').textContent = `失败: ${err.message}`;
+      log(`表盘安装失败: ${err.message}`);
+    } finally {
+      wfOtaRunning = false; wfAbortReq = false;
+      $('btnWfAbort').disabled = true;
+      const ok = !!rxChar;
+      $('btnWfList').disabled = !ok;
+      $('btnWfInstall').disabled = !(ok && fontChar);
+    }
+  }
+
   async function fetchCloudVerified(relPathOrUrl, expectSize, expectSha256, statusEl, txtEl) {
     const targetUrl = relPathOrUrl.startsWith('http') ? relPathOrUrl : `../${relPathOrUrl}`;
     statusEl.textContent = '下载中…';
@@ -1437,6 +1767,8 @@
     }
   }
 
+  $('btnIdentify').onclick = () => identifyConnectedWatch().catch((e) => log(`震动寻表失败: ${e.message}`));
+  $('btnEditAlias').onclick = editConnectedAlias;
   $('btnConnect').onclick = () => connect(false);
   $('btnConnectAll').onclick = () => connect(true);
   $('btnDisconnect').onclick = disconnect;
@@ -1527,6 +1859,28 @@
     }
   };
   $('btnFontAbort').onclick = () => { fontAbortReq = true; };
+  $('wfFile').onchange = async () => {
+    const f = $('wfFile').files && $('wfFile').files[0];
+    if (!f) return;
+    try {
+      const m = validateWfpBytes(new Uint8Array(await f.arrayBuffer()));
+      $('wfFileInfo').textContent = `有效 WFP1:「${m.name}」· Flash ${m.totalSize} B · RAM ${m.loadSize + m.bssSize}/16384 B · CRC32=0x${m.hdrCrc.toString(16).padStart(8, '0')}`;
+    } catch (e) {
+      $('wfFileInfo').textContent = `解析失败: ${e.message}`;
+    }
+  };
+  $('btnWfList').onclick = () => refreshWfList().catch((e) => log(`刷新表盘失败: ${e.message}`));
+  $('btnWfInstall').onclick = async () => {
+    const f = $('wfFile').files && $('wfFile').files[0];
+    if (!f) { log('请先选择 .wfp 表盘文件'); return; }
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    await installWfBytes(Number($('wfSlot').value), u8, $('wfActivate').checked);
+  };
+  $('btnWfAbort').onclick = () => { wfAbortReq = true; };
+  $('btnWfBuiltin0').onclick = async () => {
+    const r = await wfCmd(new Uint8Array([0x0B, 0]), 5000, false);
+    if (r[1] === 0) { log('已切回内置波普表盘'); await refreshWfList(); }
+  };
   $('btnClearLog').onclick = () => { logEl.textContent = ''; };
 
   loadCloudManifest();
