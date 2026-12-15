@@ -1,6 +1,6 @@
 {
   "site_title": "甘草酸不酸的OTA",
-  "updated_at": "2026-12-15T02:24:09Z",
+  "updated_at": "2026-12-15T04:51:36Z",
   "projects": [
     {
       "slug": "watch_nrf52832",
@@ -16,22 +16,22 @@
         "ble_font_ota"
       ],
       "format": "bin",
-      "filename": "watch_nrf52832-26121502-signed.bin",
-      "version": "26121502",
+      "filename": "watch_nrf52832-26121503-signed.bin",
+      "version": "26121503",
       "sem_ver": "26.12.15+2",
-      "size": 304574,
-      "sha256": "02ccffb6a826738907aa4c0a47124e0520f86d643cf9c2986db256d784161dde",
-      "published_at": "2026-12-15T02:24:09Z",
-      "notes": "feat: 接入 MCUboot 蓝牙高速无线 OTA（GD25Q16 外挂槽 + 2M PHY + 自动回滚）、BLE 加密实时日志与 12/14/18px 开源外挂字库",
-      "url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/firmware/watch_nrf52832-26121502-signed.bin",
+      "size": 311338,
+      "sha256": "96aa92d9f275058bb782945cf2febc33b6ced087ad9ef704432515e930b7b19f",
+      "published_at": "2026-12-15T04:51:36Z",
+      "notes": "feat(health): 新增计步器与心率主页及外挂Flash NVS历史持久化",
+      "url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/firmware/watch_nrf52832-26121503-signed.bin",
       "manifest_url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/manifest.json",
       "page_url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/",
       "console_url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/console/",
       "hardware_summary": "基于 nRF52832（512KB Flash / 64KB RAM）、1.28 寸 176×176 JDI 低功耗反射屏、IT7259 电容触摸与 2MB GD25Q16 外挂字库/OTA 副槽。",
-      "full_url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/firmware/watch_nrf52832-26121502-full.hex",
-      "full_size": 951741,
-      "full_sha256": "b31a56a5f067c006d64538ac0eacbccf61a45cfea71c95e8303889aefc4c4184",
-      "full_filename": "watch_nrf52832-26121502-full.hex"
+      "full_url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/firmware/watch_nrf52832-26121503-full.hex",
+      "full_size": 970768,
+      "full_sha256": "a03d6379712c86ed8c7f96a351a74a9aa59a5c47e7b01078b7422b1f00a0c1b9",
+      "full_filename": "watch_nrf52832-26121503-full.hex"
     },
     {
       "slug": "mini_2812",
