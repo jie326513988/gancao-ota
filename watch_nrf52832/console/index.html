@@ -18,6 +18,8 @@
     --blue: #3b82f6;
   }
   * { box-sizing: border-box; }
+  html, body { max-width: 100%; overflow-x: clip; }
+  [hidden] { display: none !important; }
   body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
@@ -26,36 +28,62 @@
     line-height: 1.45;
     padding: 16px;
   }
-  .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 14px; }
+  .wrap {
+    width: 100%;
+    max-width: 960px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .wrap > *, .grid > *, .card, .stat, .stats, header > * { min-width: 0; }
   header {
     display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
   }
+  .header-title { flex: 1 1 280px; min-width: 0; }
+  .header-actions {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+    flex: 0 1 auto; min-width: 0; max-width: 100%;
+  }
+  .header-actions > * { flex: 0 0 auto; }
+  #blePass { width: 120px; }
   h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
   .badge {
     font-size: 12px; padding: 3px 9px; border-radius: 999px;
     background: #1f2937; color: var(--muted); border: 1px solid var(--border);
+    white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis;
   }
   .badge.ok { color: #052e16; background: var(--green); border-color: var(--green); font-weight: 600; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; }
   .card {
     background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
     display: flex; flex-direction: column; gap: 10px;
   }
   .card h2 { margin: 0; font-size: 15px; color: var(--cyan); }
-  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .card-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .card-head h2 { margin: 0; }
+  .card-head-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; min-width: 0; }
+  .cloud-box { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+  .cloud-box > div { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+  .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .stat {
-    background: #11171d; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    background: #11171d; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; min-width: 0;
   }
   .stat .k { font-size: 11px; color: var(--muted); }
-  .stat .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
-  input, select {
-    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
-    background: #11171d; color: var(--fg); font-size: 13px;
+  .stat .v { font-size: 16px; font-weight: 700; margin-top: 2px; overflow-wrap: anywhere; }
+  .cmp-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+    gap: 12px; align-items: center;
   }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .row > * { flex: 1 1 120px; }
+  .cmp-grid > * { min-width: 0; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); min-width: 0; }
+  input, select {
+    width: 100%; max-width: 100%; min-width: 0; padding: 8px 10px; border-radius: 8px;
+    border: 1px solid var(--border); background: #11171d; color: var(--fg); font-size: 13px;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-width: 0; }
+  .row > * { flex: 1 1 120px; min-width: 0; }
   .chk { flex-direction: row; align-items: center; gap: 6px; color: var(--fg); cursor: pointer; }
   .chk input { width: auto; }
   button {
@@ -70,22 +98,28 @@
   button.warn { background: var(--yellow); border-color: var(--yellow); color: #1c1917; }
   button.danger { background: var(--red); border-color: var(--red); color: #450a0a; }
   pre {
-    margin: 0; background: #0b0f13; border: 1px solid var(--border); border-radius: 8px;
+    margin: 0; width: 100%; max-width: 100%; min-width: 0;
+    background: #0b0f13; border: 1px solid var(--border); border-radius: 8px;
     padding: 10px; height: 170px; overflow: auto; font-size: 12px; color: #b6c6d6;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    white-space: pre-wrap; overflow-wrap: anywhere;
   }
-  .hint { font-size: 12px; color: var(--muted); }
+  .hint { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+  @media (max-width: 560px) {
+    body { padding: 10px; }
+    .stats { grid-template-columns: minmax(0, 1fr); }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div>
+    <div class="header-title">
       <h1>WatchNrf52832 · Web Bluetooth 控制台</h1>
       <div class="hint">协议 v1 (`0x57 0x01`) · AES-128-GCM 会话加密 · 连接前请确认手表处于 Companion 模式（非 HID 翻页器模式）<span id="hubBackWrap" hidden> · <a href="../" style="color:var(--cyan); text-decoration:none">返回固件详情页</a></span></div>
     </div>
-    <div class="row" style="flex:0 0 auto">
-      <input id="blePass" type="password" placeholder="蓝牙口令" value="watch52832" style="width:120px" title="AES-128-GCM 共享口令（默认 watch52832）" />
+    <div class="header-actions">
+      <input id="blePass" type="password" placeholder="蓝牙口令" value="watch52832" title="AES-128-GCM 共享口令（默认 watch52832）" />
       <span id="connBadge" class="badge">未连接</span>
       <button id="btnConnect" class="primary">连接手表</button>
       <button id="btnConnectAll" title="当默认过滤扫不到时使用全设备扫描">扫描全部</button>
@@ -181,9 +215,9 @@
   </section>
 
   <section class="card">
-    <div class="row" style="justify-content:space-between">
-      <h2 style="flex:0 0 auto">地磁计 BLE 实时调试 (0x12 / 0x83)</h2>
-      <label class="chk" style="flex:0 0 auto; font-size:12px"><input id="cmpLogHex" type="checkbox" /> 记录地磁帧到日志</label>
+    <div class="card-head">
+      <h2>地磁计 BLE 实时调试 (0x12 / 0x83)</h2>
+      <label class="chk" style="font-size:12px"><input id="cmpLogHex" type="checkbox" /> 记录地磁帧到日志</label>
     </div>
     <div class="row">
       <button id="btnCmpPoll" class="primary" disabled>开启实时调试 (300ms)</button>
@@ -193,7 +227,7 @@
       <button id="btnCmpClear">清空散点</button>
       <button id="btnCmpCopy">复制诊断快照</button>
     </div>
-    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; align-items:center">
+    <div class="cmp-grid">
       <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap">
         <canvas id="cmpDial" width="176" height="176" style="background:#0b0f13; border:1px solid var(--border); border-radius:10px"></canvas>
         <canvas id="cmpScatter" width="176" height="176" style="background:#0b0f13; border:1px solid var(--border); border-radius:10px"></canvas>
@@ -210,20 +244,20 @@
   </section>
 
   <section class="card">
-    <div class="row" style="justify-content:space-between">
-      <h2 style="flex:0 0 auto">固件 BLE 极速无线升级 (0x15 / 0x86 · MCUboot 自动回滚)</h2>
-      <span id="fwOtaStatus" class="hint" style="flex:0 0 auto">未就绪</span>
+    <div class="card-head">
+      <h2>固件 BLE 极速无线升级 (0x15 / 0x86 · MCUboot 自动回滚)</h2>
+      <span id="fwOtaStatus" class="hint">未就绪</span>
     </div>
     <div class="stats">
       <div class="stat"><div class="k">手表当前固件</div><div class="v" id="fwCurVer" style="font-size:14px">--</div></div>
       <div class="stat"><div class="k">MCUboot / 槽位</div><div class="v" id="fwBootState" style="font-size:14px">--</div></div>
     </div>
-    <div id="fwCloudBox" class="stat" hidden style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px">
+    <div id="fwCloudBox" class="stat cloud-box" hidden>
       <div>
         <div class="k">云端最新固件 (<span id="fwCloudVer">--</span>)</div>
         <div id="fwCloudNotes" class="hint" style="margin-top:2px">--</div>
       </div>
-      <button id="btnFwCloudFlash" class="good" disabled style="flex:0 0 auto">云端一键升级</button>
+      <button id="btnFwCloudFlash" class="good" disabled>云端一键升级</button>
     </div>
     <div class="row">
       <label style="flex:2 1 240px">本地签名固件 (*signed.bin)
@@ -242,16 +276,16 @@
   </section>
 
   <section class="card">
-    <div class="row" style="justify-content:space-between">
-      <h2 style="flex:0 0 auto">外挂字库 BLE 极速烧录 (0x14 / 0x85 + 2M PHY)</h2>
-      <span id="fontStatus" class="hint" style="flex:0 0 auto">未就绪</span>
+    <div class="card-head">
+      <h2>外挂字库 BLE 极速烧录 (0x14 / 0x85 + 2M PHY)</h2>
+      <span id="fontStatus" class="hint">未就绪</span>
     </div>
-    <div id="fontCloudBox" class="stat" hidden style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px">
+    <div id="fontCloudBox" class="stat cloud-box" hidden>
       <div>
         <div class="k">云端外挂字库 (<span id="fontCloudVer">--</span>)</div>
         <div id="fontCloudDesc" class="hint" style="margin-top:2px">--</div>
       </div>
-      <button id="btnFontCloudFlash" class="good" disabled style="flex:0 0 auto">云端一键烧录字库</button>
+      <button id="btnFontCloudFlash" class="good" disabled>云端一键烧录字库</button>
     </div>
     <div class="row">
       <label style="flex:2 1 240px">字库文件 (watch_extfont.bin)
@@ -271,11 +305,11 @@
   </section>
 
   <section class="card">
-    <div class="row" style="justify-content:space-between">
-      <h2 style="flex:0 0 auto">固件 BLE 实时日志 &amp; 远程诊断 (0x13 / 0x84)</h2>
-      <div class="row" style="flex:0 0 auto; gap:12px">
-        <label class="chk" style="flex:0 0 auto; font-size:12px"><input id="dbgAutoLog" type="checkbox" checked /> 连接后自动拉取日志</label>
-        <label class="chk" style="flex:0 0 auto; font-size:12px"><input id="dbgMuteHex" type="checkbox" checked /> 隐藏日志帧 HEX</label>
+    <div class="card-head">
+      <h2>固件 BLE 实时日志 &amp; 远程诊断 (0x13 / 0x84)</h2>
+      <div class="card-head-tools">
+        <label class="chk" style="font-size:12px"><input id="dbgAutoLog" type="checkbox" checked /> 连接后自动拉取日志</label>
+        <label class="chk" style="font-size:12px"><input id="dbgMuteHex" type="checkbox" checked /> 隐藏日志帧 HEX</label>
       </div>
     </div>
     <div class="hint">需先在手表「设置 → 蓝牙调试」中开启才会采集 SPI SRAM 日志并响应 0x13 指令；发布版（overlay-release.conf）会完全裁掉此功能。</div>
@@ -293,9 +327,9 @@
   </section>
 
   <section class="card">
-    <div class="row" style="justify-content:space-between">
-      <h2 style="flex:0 0 auto">协议通信日志</h2>
-      <button id="btnClearLog" style="flex:0 0 auto; padding:4px 10px">清空</button>
+    <div class="card-head">
+      <h2>协议通信日志</h2>
+      <button id="btnClearLog" style="padding:4px 10px">清空</button>
     </div>
     <pre id="log"></pre>
   </section>
