@@ -297,12 +297,24 @@ async function connectWithStrategy(forcePickPort = false) {
   return ladder;
 }
 
+function isWebSerialProject(p) {
+  if (!p) return false;
+  if (Array.isArray(p.capabilities)) {
+    return p.capabilities.includes('web_serial');
+  }
+  const plat = String(p.platform || '').toLowerCase();
+  if (plat && plat !== 'esp32') return false;
+  return String(p.chip || 'esp32').toLowerCase().startsWith('esp32');
+}
+
 async function fetchProjectsAndManifest() {
+  let allProjects = [];
   try {
     const res = await fetch('../projects.json', { cache: 'no-store' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = await res.json();
-    state.projects = Array.isArray(data.projects) ? data.projects : [];
+    allProjects = Array.isArray(data.projects) ? data.projects : [];
+    state.projects = allProjects.filter(isWebSerialProject);
   } catch (err) {
     appendLog(`[warn] 读取 ../projects.json 失败：${err.message || err}`);
     els.projSelect.innerHTML = '<option value="">无法读取项目列表（请使用本地 .bin）</option>';
@@ -322,6 +334,13 @@ async function fetchProjectsAndManifest() {
   const reqVer = params.get('version');
   if (reqProj && state.projects.some((p) => p.slug === reqProj)) {
     els.projSelect.value = reqProj;
+  } else if (reqProj) {
+    const nonEsp = allProjects.find((p) => p.slug === reqProj);
+    if (nonEsp) {
+      const targetUrl = nonEsp.console_url || nonEsp.page_url || `../${encodeURIComponent(nonEsp.slug)}/`;
+      setBanner(`项目「${nonEsp.title || reqProj}」(${(nonEsp.chip || '').toUpperCase()}) 不支持 ESP32 USB 串口烧录，请前往其蓝牙 OTA 控制台或项目页：${targetUrl}`, 'warn');
+      appendLog(`[info] 已跳过非 ESP32 项目 ${reqProj}，请使用 ${targetUrl}`);
+    }
   }
   await onProjectChange(reqVer || '');
 }

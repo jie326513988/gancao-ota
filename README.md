@@ -14,13 +14,18 @@
   - 项目页：<https://jie326513988.github.io/gancao-ota/mini_2812/>
   - 清单：`https://jie326513988.github.io/gancao-ota/mini_2812/manifest.json`
   - 立创开源硬件：<https://oshwhub.com/jie326513988/mi-ni-dian-zhen-ws2812>
+- **`watch_nrf52832`（nRF52832 反射屏智能手表 · nRF52832）**
+  - 项目页：<https://jie326513988.github.io/gancao-ota/watch_nrf52832/>
+  - 蓝牙 OTA 控制台：<https://jie326513988.github.io/gancao-ota/watch_nrf52832/console/>
+  - 清单：`https://jie326513988.github.io/gancao-ota/watch_nrf52832/manifest.json`
 
 ## 已接入项目对比
 
-| 项目标识 (`slug`) | 硬件平台 | Flash 与分区摘要 | 网页配网 / OTA 能力 |
+| 项目标识 (`slug`) | 硬件平台 | Flash 与分区摘要 | 无线 OTA / 烧录能力 |
 | --- | --- | --- | --- |
 | `jdi_096` | ESP32-C3（4MB Flash） | `nvs` `0x9000` / `otadata` `0xE000` / `app0` `0x10000` (1.8125MB) / `app1` `0x1E0000` / `storage` `0x3B0000` | Oura 配网控制台、方式 A/B OTA、自动回滚、Web USB 烧录 |
 | `mini_2812` | ESP32-S3（16MB Flash） | `nvs` `0x9000` / `otadata` `0xE000` / `app0` `0x10000` (3MB) / `app1` `0x310000` / `storage` `0x610000` (LittleFS) | Oura 配网控制台、方式 A/B OTA、自动回滚、Web USB 烧录 |
+| `watch_nrf52832` | nRF52832（512KB 片内 + 2MB GD25Q16） | 片内 `mcuboot` `0x0` (48KB) / `slot0` `0xC000` (448KB) / `storage` `0x7C000` (16KB)；外挂 `font_ext` `0x0` (1280KB) / `slot1` `0x140000` (444KB) / `kv` `0x1FB000` | Web Bluetooth 2M PHY 加密 OTA（MCUboot 外挂槽自动回滚）、BLE 外挂字库直刷、SWD J-Link 出厂底包 |
 
 ## 三种固件升级 / 烧录方式
 
@@ -52,10 +57,16 @@ gancao-ota/
 │   ├── index.html
 │   ├── manifest.json
 │   └── firmware/*.bin
-└── mini_2812/
+├── mini_2812/
+│   ├── index.html
+│   ├── manifest.json
+│   └── firmware/*.bin
+└── watch_nrf52832/
     ├── index.html
     ├── manifest.json
-    └── firmware/*.bin
+    ├── console/index.html      # Web Bluetooth OTA 与字库烧录控制台
+    ├── resources/*.bin         # 外挂字库资源 (WFNT v1)
+    └── firmware/*              # 签名 OTA 包 (*-signed.bin) 与 SWD 出厂底包 (*-full.hex)
 ```
 
 新项目或新版本发布时，在对应工程根目录运行 `build_tool.py` 或执行：

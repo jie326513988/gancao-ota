@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WatchNrf52832 · Web Bluetooth 控制台</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #182028;
+    --border: #2a3642;
+    --fg: #e8eef4;
+    --muted: #8fa3b8;
+    --cyan: #22d3ee;
+    --green: #34d399;
+    --yellow: #fbbf24;
+    --red: #f87171;
+    --blue: #3b82f6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.45;
+    padding: 16px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; display: grid; gap: 14px; }
+  header {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  }
+  h1 { margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px; }
+  .badge {
+    font-size: 12px; padding: 3px 9px; border-radius: 999px;
+    background: #1f2937; color: var(--muted); border: 1px solid var(--border);
+  }
+  .badge.ok { color: #052e16; background: var(--green); border-color: var(--green); font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+  .card h2 { margin: 0; font-size: 15px; color: var(--cyan); }
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat {
+    background: #11171d; border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+  }
+  .stat .k { font-size: 11px; color: var(--muted); }
+  .stat .v { font-size: 16px; font-weight: 700; margin-top: 2px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+  input, select {
+    width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border);
+    background: #11171d; color: var(--fg); font-size: 13px;
+  }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .row > * { flex: 1 1 120px; }
+  .chk { flex-direction: row; align-items: center; gap: 6px; color: var(--fg); cursor: pointer; }
+  .chk input { width: auto; }
+  button {
+    cursor: pointer; border: 1px solid var(--border); border-radius: 8px; padding: 8px 12px;
+    font-size: 13px; font-weight: 600; color: var(--fg); background: #222d38;
+    transition: opacity .15s;
+  }
+  button:hover:not(:disabled) { opacity: .88; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button.primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+  button.good { background: var(--green); border-color: var(--green); color: #052e16; }
+  button.warn { background: var(--yellow); border-color: var(--yellow); color: #1c1917; }
+  button.danger { background: var(--red); border-color: var(--red); color: #450a0a; }
+  pre {
+    margin: 0; background: #0b0f13; border: 1px solid var(--border); border-radius: 8px;
+    padding: 10px; height: 170px; overflow: auto; font-size: 12px; color: #b6c6d6;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .hint { font-size: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>WatchNrf52832 · Web Bluetooth 控制台</h1>
+      <div class="hint">协议 v1 (`0x57 0x01`) · AES-128-GCM 会话加密 · 连接前请确认手表处于 Companion 模式（非 HID 翻页器模式）<span id="hubBackWrap" hidden> · <a href="../" style="color:var(--cyan); text-decoration:none">返回固件详情页</a></span></div>
+    </div>
+    <div class="row" style="flex:0 0 auto">
+      <input id="blePass" type="password" placeholder="蓝牙口令" value="watch52832" style="width:120px" title="AES-128-GCM 共享口令（默认 watch52832）" />
+      <span id="connBadge" class="badge">未连接</span>
+      <button id="btnConnect" class="primary">连接手表</button>
+      <button id="btnConnectAll" title="当默认过滤扫不到时使用全设备扫描">扫描全部</button>
+      <button id="btnDisconnect" disabled>断开</button>
+    </div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <h2>手表状态遥测 (0x10 / 0x81)</h2>
+      <div class="stats">
+        <div class="stat"><div class="k">电池</div><div class="v" id="stBatt">--</div></div>
+        <div class="stat"><div class="k">步数</div><div class="v" id="stSteps">--</div></div>
+        <div class="stat"><div class="k">心率</div><div class="v" id="stHr">--</div></div>
+        <div class="stat"><div class="k">背光 / 模式</div><div class="v" id="stMode">--</div></div>
+      </div>
+      <div class="row">
+        <button id="btnPoll" disabled>刷新状态</button>
+        <button id="btnTime" class="good" disabled>一键校时 (0x01)</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>推送通知到 Quick View (0x02)</h2>
+      <div class="row">
+        <label>标题
+          <input id="ntTitle" maxlength="30" value="微信消息" />
+        </label>
+        <label style="flex:0 0 110px">强调色
+          <select id="ntAccent">
+            <option value="2">绿 (Green)</option>
+            <option value="1">蓝 (Blue)</option>
+            <option value="3">青 (Cyan)</option>
+            <option value="6">黄 (Yellow)</option>
+            <option value="4">红 (Red)</option>
+            <option value="5">紫 (Magenta)</option>
+          </select>
+        </label>
+      </div>
+      <label>内容
+        <input id="ntBody" maxlength="60" value="周末一起骑车去滨江道吗？" />
+      </label>
+      <button id="btnNotify" class="primary" disabled>发送通知</button>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>骑行码表与导航推送 (0x03)</h2>
+    <div class="row">
+      <label>当前速度 (km/h)
+        <input id="bkSpeed" type="number" step="0.1" min="0" max="120" value="24.6" />
+      </label>
+      <label>转向图标
+        <select id="bkTurn">
+          <option value="1">1 · 直行</option>
+          <option value="2" selected>2 · 左转</option>
+          <option value="3">3 · 右转</option>
+          <option value="4">4 · 左前方</option>
+          <option value="5">5 · 右前方</option>
+          <option value="6">6 · 掉头</option>
+          <option value="7">7 · 到达</option>
+          <option value="0">0 · 无转向</option>
+        </select>
+      </label>
+      <label>距下个路口 (m)
+        <input id="bkNextM" type="number" min="0" value="180" />
+      </label>
+      <label>单次里程 (m)
+        <input id="bkTripM" type="number" min="0" value="4250" />
+      </label>
+    </div>
+    <div class="row">
+      <label>下一道路名 (UTF-8)
+        <input id="bkRoad" maxlength="30" value="滨江大道辅路" />
+      </label>
+      <label style="flex:0 0 120px">已用时 (秒)
+        <input id="bkElapsed" type="number" min="0" value="765" />
+      </label>
+      <label style="flex:0 0 110px">剩余 (分钟)
+        <input id="bkRemain" type="number" min="0" max="255" value="14" />
+      </label>
+    </div>
+    <div class="row">
+      <label class="chk"><input id="bkActive" type="checkbox" checked /> 导航激活</label>
+      <label class="chk"><input id="bkAutoOpen" type="checkbox" checked /> 自动打开手表码表页</label>
+    </div>
+    <div class="row">
+      <button id="btnBikeSend" class="primary" disabled>发送一帧码表</button>
+      <button id="btnDemo" class="warn" disabled>启动 1Hz 模拟骑行</button>
+      <button id="btnGps" disabled>开启浏览器 GPS 实测</button>
+      <button id="btnBikeStop" class="danger" disabled>结束导航</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="flex:0 0 auto">地磁计 BLE 实时调试 (0x12 / 0x83)</h2>
+      <label class="chk" style="flex:0 0 auto; font-size:12px"><input id="cmpLogHex" type="checkbox" /> 记录地磁帧到日志</label>
+    </div>
+    <div class="row">
+      <button id="btnCmpPoll" class="primary" disabled>开启实时调试 (300ms)</button>
+      <button id="btnCmpOnce" disabled>单次读取</button>
+      <button id="btnCmpRecal" class="warn" disabled>开始 8 字校准</button>
+      <button id="btnCmpStop" class="danger" disabled>关闭磁力计</button>
+      <button id="btnCmpClear">清空散点</button>
+      <button id="btnCmpCopy">复制诊断快照</button>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:12px; align-items:center">
+      <div style="display:flex; gap:10px; justify-content:center; flex-wrap:wrap">
+        <canvas id="cmpDial" width="176" height="176" style="background:#0b0f13; border:1px solid var(--border); border-radius:10px"></canvas>
+        <canvas id="cmpScatter" width="176" height="176" style="background:#0b0f13; border:1px solid var(--border); border-radius:10px"></canvas>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">方位角</div><div class="v" id="cmpHead">--</div></div>
+        <div class="stat"><div class="k">倾角 / 模长</div><div class="v" id="cmpField">--</div></div>
+        <div class="stat"><div class="k">校准状态</div><div class="v" id="cmpCal">--</div></div>
+        <div class="stat"><div class="k">硬铁零偏 (uT)</div><div class="v" id="cmpOff" style="font-size:13px">--</div></div>
+        <div class="stat"><div class="k">BMM150 原始 (LSB / uT)</div><div class="v" id="cmpRawM" style="font-size:12px">--</div></div>
+        <div class="stat"><div class="k">BMI160 加速度 (LSB / g)</div><div class="v" id="cmpRawA" style="font-size:12px">--</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="flex:0 0 auto">固件 BLE 极速无线升级 (0x15 / 0x86 · MCUboot 自动回滚)</h2>
+      <span id="fwOtaStatus" class="hint" style="flex:0 0 auto">未就绪</span>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">手表当前固件</div><div class="v" id="fwCurVer" style="font-size:14px">--</div></div>
+      <div class="stat"><div class="k">MCUboot / 槽位</div><div class="v" id="fwBootState" style="font-size:14px">--</div></div>
+    </div>
+    <div id="fwCloudBox" class="stat" hidden style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px">
+      <div>
+        <div class="k">云端最新固件 (<span id="fwCloudVer">--</span>)</div>
+        <div id="fwCloudNotes" class="hint" style="margin-top:2px">--</div>
+      </div>
+      <button id="btnFwCloudFlash" class="good" disabled style="flex:0 0 auto">云端一键升级</button>
+    </div>
+    <div class="row">
+      <label style="flex:2 1 240px">本地签名固件 (*signed.bin)
+        <input id="fwFile" type="file" accept=".bin" />
+      </label>
+      <label class="chk" style="flex:0 0 auto"><input id="fwSkip" type="checkbox" checked /> CRC32 增量跳过</label>
+      <label class="chk" style="flex:0 0 auto"><input id="fwFastErase" type="checkbox" checked /> 64KB 极速预擦除</label>
+    </div>
+    <div class="row">
+      <button id="btnFwInfo" disabled>查询固件信息</button>
+      <button id="btnFwFlash" class="primary" disabled>本地刷入 .bin</button>
+      <button id="btnFwAbort" class="danger" disabled>取消</button>
+    </div>
+    <progress id="fwProg" value="0" max="100" style="width:100%; height:14px"></progress>
+    <div id="fwProgTxt" class="hint">连接手表后可查询 MCUboot 版本并无线升级固件（自动校验 CRC32 与 ECDSA-P256 签名，启动异常自动回滚）。</div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="flex:0 0 auto">外挂字库 BLE 极速烧录 (0x14 / 0x85 + 2M PHY)</h2>
+      <span id="fontStatus" class="hint" style="flex:0 0 auto">未就绪</span>
+    </div>
+    <div id="fontCloudBox" class="stat" hidden style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px">
+      <div>
+        <div class="k">云端外挂字库 (<span id="fontCloudVer">--</span>)</div>
+        <div id="fontCloudDesc" class="hint" style="margin-top:2px">--</div>
+      </div>
+      <button id="btnFontCloudFlash" class="good" disabled style="flex:0 0 auto">云端一键烧录字库</button>
+    </div>
+    <div class="row">
+      <label style="flex:2 1 240px">字库文件 (watch_extfont.bin)
+        <input id="fontFile" type="file" accept=".bin" />
+      </label>
+      <label class="chk" style="flex:0 0 auto"><input id="fontSkip" type="checkbox" checked /> CRC32 增量跳过</label>
+      <label class="chk" style="flex:0 0 auto"><input id="fontFastErase" type="checkbox" checked /> 64KB 极速预擦除</label>
+    </div>
+    <div class="row">
+      <button id="btnFontInfo" disabled>查询字库</button>
+      <button id="btnFontFlash" class="primary" disabled>开始极速烧录</button>
+      <button id="btnFontAbort" class="danger" disabled>取消</button>
+      <button id="btnFontVerify" class="good" disabled>整库校验</button>
+    </div>
+    <progress id="fontProg" value="0" max="100" style="width:100%; height:14px"></progress>
+    <div id="fontProgTxt" class="hint">选择 watch_extfont.bin 后连接手表即可高速无线烧录（默认/发布版均支持）。</div>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="flex:0 0 auto">固件 BLE 实时日志 &amp; 远程诊断 (0x13 / 0x84)</h2>
+      <div class="row" style="flex:0 0 auto; gap:12px">
+        <label class="chk" style="flex:0 0 auto; font-size:12px"><input id="dbgAutoLog" type="checkbox" checked /> 连接后自动拉取日志</label>
+        <label class="chk" style="flex:0 0 auto; font-size:12px"><input id="dbgMuteHex" type="checkbox" checked /> 隐藏日志帧 HEX</label>
+      </div>
+    </div>
+    <div class="hint">需先在手表「设置 → 蓝牙调试」中开启才会采集 SPI SRAM 日志并响应 0x13 指令；发布版（overlay-release.conf）会完全裁掉此功能。</div>
+    <div class="row">
+      <button id="btnDbgStream" class="primary" disabled>开启实时日志</button>
+      <button id="btnDbgSysInfo" class="good" disabled>系统 &amp; 栈水位 (SYS_INFO)</button>
+      <button id="btnDbgHrStart" disabled>远程测心率</button>
+      <button id="btnDbgHrStop" disabled>停止心率</button>
+      <button id="btnDbgClearBuf" disabled>清空固件缓冲</button>
+      <button id="btnDbgReboot" class="danger" disabled>远程重启</button>
+      <button id="btnDbgClearView">清空显示</button>
+      <button id="btnDbgCopy">复制日志</button>
+    </div>
+    <pre id="fwLog" style="height:260px"></pre>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2 style="flex:0 0 auto">协议通信日志</h2>
+      <button id="btnClearLog" style="flex:0 0 auto; padding:4px 10px">清空</button>
+    </div>
+    <pre id="log"></pre>
+  </section>
+</div>
+
+<script>
+(() => {
+  const SVC_UUID = '57415400-0001-4000-8000-00805f9b34fb';
+  const RX_UUID  = '57415400-0002-4000-8000-00805f9b34fb';
+  const TX_UUID  = '57415400-0003-4000-8000-00805f9b34fb';
+  const FONT_DATA_UUID = '57415400-0004-4000-8000-00805f9b34fb';
+  const MAGIC = 0x57, VERSION = 0x01;
+  const enc = new TextEncoder();
+  const dec = new TextDecoder();
+
+  let device = null, rxChar = null, txChar = null, fontChar = null;
+  let demoTimer = null, demoStep = 0;
+  let gpsWatchId = null, gpsLast = null, gpsTripM = 0, gpsStartMs = 0;
+  let cmpTimer = null, cmpBusy = false, cmpLast = null, cmpPts = [];
+  let dbgStreaming = false;
+  let txBusy = Promise.resolve(), rxBusy = Promise.resolve();
+  let aesKey = null, sessionNonce = null, txSeq = 0, rxSeq = 0;
+  let helloWaiter = null, fontWaiter = null, fwWaiter = null;
+  let fontOtaRunning = false, fontAbortReq = false;
+  let fwOtaRunning = false, fwAbortReq = false;
+  let cloudManifest = null, cloudExtFont = null;
+  const fwDec = new TextDecoder('utf-8', { fatal: false });
+
+  const $ = (id) => document.getElementById(id);
+  const savedPass = localStorage.getItem('watch_ble_pass');
+  if (savedPass) $('blePass').value = savedPass;
+  const logEl = $('log');
+  const fwLogEl = $('fwLog');
+
+  function appendFwLog(text) {
+    fwLogEl.textContent += text;
+    if (fwLogEl.textContent.length > 48000) {
+      fwLogEl.textContent = fwLogEl.textContent.slice(-36000);
+    }
+    fwLogEl.scrollTop = fwLogEl.scrollHeight;
+  }
+
+  function log(msg) {
+    const t = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    logEl.textContent += `[${t}] ${msg}\n`;
+    logEl.scrollTop = logEl.scrollHeight;
+  }
+
+  function hex(u8) {
+    return Array.from(u8, b => b.toString(16).padStart(2, '0')).join(' ');
+  }
+
+  function frame(type, payload) {
+    const out = new Uint8Array(4 + payload.length);
+    out[0] = MAGIC;
+    out[1] = VERSION;
+    out[2] = type;
+    out[3] = payload.length;
+    out.set(payload, 4);
+    return out;
+  }
+
+  function setConnectedUi(ok, name = '') {
+    const b = $('connBadge');
+    b.textContent = ok ? `🔒 ${name || 'Watch'} (AES-GCM)` : '未连接';
+    b.className = ok ? 'badge ok' : 'badge';
+    $('btnConnect').disabled = ok;
+    $('btnConnectAll').disabled = ok;
+    $('btnDisconnect').disabled = !ok;
+    for (const id of ['btnPoll', 'btnTime', 'btnNotify', 'btnBikeSend', 'btnDemo', 'btnGps', 'btnBikeStop', 'btnCmpPoll', 'btnCmpOnce', 'btnCmpRecal', 'btnCmpStop', 'btnDbgStream', 'btnDbgSysInfo', 'btnDbgHrStart', 'btnDbgHrStop', 'btnDbgClearBuf', 'btnDbgReboot', 'btnFontInfo', 'btnFontVerify', 'btnFontFlash', 'btnFwInfo', 'btnFwFlash']) {
+      $(id).disabled = !ok;
+    }
+    $('btnFwCloudFlash').disabled = !(ok && cloudManifest && fontChar);
+    $('btnFontCloudFlash').disabled = !(ok && cloudExtFont && fontChar);
+    if (!ok) {
+      aesKey = null; sessionNonce = null; txSeq = 0; rxSeq = 0;
+      fontChar = null;
+      fontOtaRunning = false; fontAbortReq = false;
+      fwOtaRunning = false; fwAbortReq = false;
+      $('btnFontAbort').disabled = true;
+      $('btnFwAbort').disabled = true;
+      $('fontStatus').textContent = '未就绪';
+      $('fwOtaStatus').textContent = '未就绪';
+      $('fwCurVer').textContent = '--';
+      $('fwBootState').textContent = '--';
+      dbgStreaming = false;
+      $('btnDbgStream').textContent = '开启实时日志';
+      if (helloWaiter) { helloWaiter.reject(new Error('disconnected')); helloWaiter = null; }
+      if (fontWaiter) { fontWaiter.reject(new Error('disconnected')); fontWaiter = null; }
+      if (fwWaiter) { fwWaiter.reject(new Error('disconnected')); fwWaiter = null; }
+      stopDemo();
+      stopGps();
+      stopCmpPoll();
+    }
+  }
+
+  async function deriveKey(passphrase) {
+    const digest = await crypto.subtle.digest('SHA-256', enc.encode(passphrase || ''));
+    return crypto.subtle.importKey('raw', digest.slice(0, 16), { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
+  }
+
+  function sendRawFrame(bytes, quiet = false) {
+    if (!rxChar) return Promise.resolve();
+    txBusy = txBusy.then(async () => {
+      try {
+        if (rxChar.writeValueWithoutResponse) {
+          await rxChar.writeValueWithoutResponse(bytes);
+        } else {
+          await rxChar.writeValue(bytes);
+        }
+        if (!quiet) log(`TX (${bytes.length}B): ${hex(bytes)}`);
+      } catch (err) {
+        log(`TX 失败: ${err.message}`);
+      }
+    });
+    return txBusy;
+  }
+
+  async function sendFrame(inner, quiet = false) {
+    if (!rxChar) return;
+    if (!aesKey || !sessionNonce) {
+      log('错误：尚未完成加密握手');
+      return;
+    }
+    const seq = ++txSeq;
+    const outerLen = 4 + inner.length + 12;
+    const outerHdr = new Uint8Array([MAGIC, VERSION, 0x0F, outerLen]);
+    const iv = new Uint8Array(12);
+    iv.set(sessionNonce, 0);
+    new DataView(iv.buffer).setUint32(8, seq, true);
+    const ctTag = new Uint8Array(await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv, additionalData: outerHdr, tagLength: 96 },
+      aesKey,
+      inner
+    ));
+    const out = new Uint8Array(4 + outerLen);
+    out.set(outerHdr, 0);
+    new DataView(out.buffer).setUint32(4, seq, true);
+    out.set(ctTag, 8);
+    return sendRawFrame(out, quiet);
+  }
+
+  function dirCn(deg) {
+    const d = ((deg % 360) + 360) % 360;
+    if (d < 23 || d >= 338) return '北';
+    if (d < 68) return '东北';
+    if (d < 113) return '东';
+    if (d < 158) return '东南';
+    if (d < 203) return '南';
+    if (d < 248) return '西南';
+    if (d < 293) return '西';
+    return '西北';
+  }
+
+  function drawCmpDial(d) {
+    const c = $('cmpDial'), ctx = c.getContext('2d');
+    const cx = 88, cy = 88, r = 64;
+    ctx.clearRect(0, 0, c.width, c.height);
+    const hd = d ? d.heading : 0;
+    ctx.strokeStyle = '#2a3642';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = '#e8eef4';
+    ctx.fillRect(cx - 1.5, 4, 3, 12);
+    for (let deg = 0; deg < 360; deg += 10) {
+      const a = (deg - hd) * Math.PI / 180;
+      const sx = Math.sin(a), cq = Math.cos(a);
+      if (deg === 0) {
+        ctx.fillStyle = '#f87171';
+        ctx.beginPath();
+        ctx.moveTo(cx + r * sx, cy - r * cq);
+        ctx.lineTo(cx + 55 * sx - 5 * cq, cy - 55 * cq - 5 * sx);
+        ctx.lineTo(cx + 55 * sx + 5 * cq, cy - 55 * cq + 5 * sx);
+        ctx.closePath(); ctx.fill();
+      } else {
+        const rin = (deg % 30 === 0) ? 56 : 60;
+        ctx.strokeStyle = (deg % 30 === 0) ? '#e8eef4' : '#64748b';
+        ctx.beginPath();
+        ctx.moveTo(cx + rin * sx, cy - rin * cq);
+        ctx.lineTo(cx + r * sx, cy - r * cq);
+        ctx.stroke();
+      }
+    }
+    const cards = ['N', 'E', 'S', 'W'];
+    ctx.font = 'bold 12px sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    cards.forEach((lbl, i) => {
+      const a = (i * 90 - hd) * Math.PI / 180;
+      ctx.fillStyle = i === 0 ? '#f87171' : '#e8eef4';
+      ctx.fillText(lbl, cx + 44 * Math.sin(a), cy - 44 * Math.cos(a));
+    });
+    ctx.fillStyle = '#e8eef4';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(d ? `${hd}°` : '--°', cx, cy - 4);
+    ctx.fillStyle = '#22d3ee';
+    ctx.font = '13px sans-serif';
+    ctx.fillText(d ? dirCn(hd) : '--', cx, cy + 18);
+  }
+
+  function drawCmpScatter() {
+    const c = $('cmpScatter'), ctx = c.getContext('2d');
+    const cx = 88, cy = 88;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.strokeStyle = '#1f2937'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(176, cy); ctx.moveTo(cx, 0); ctx.lineTo(cx, 176); ctx.stroke();
+    ctx.strokeStyle = '#2a3642';
+    ctx.beginPath(); ctx.arc(cx, cy, 50, 0, Math.PI * 2); ctx.stroke();
+    const scale = 50 / 50; /* 50 uT = 50 px (1 px = 1 uT) */
+    for (const p of cmpPts) {
+      const bx = -p.my;
+      const by = p.mx;
+      const bz = p.mz;
+      const x = (bx - p.ox) / 16 * scale;
+      const y = (by - p.oy) / 16 * scale;
+      const z = (bz - p.oz) / 16 * scale;
+      ctx.fillStyle = '#22d3ee';
+      ctx.fillRect(cx + x - 1, cy - y - 1, 2, 2);
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillRect(cx + x - 1, cy - z - 1, 2, 2);
+    }
+    ctx.fillStyle = '#8fa3b8'; ctx.font = '10px monospace';
+    ctx.fillText(`XY(青) XZ(黄) · ${cmpPts.length}点`, 6, 12);
+  }
+
+  drawCmpDial(null);
+  drawCmpScatter();
+
+  function handleInnerFrame(u8) {
+    if (u8.length < 4 || u8[0] !== MAGIC || u8[1] !== VERSION) return;
+    if (u8[2] === 0x81 && u8[3] >= 12 && u8.length >= 16) {
+      const p = new DataView(u8.buffer, u8.byteOffset + 4, u8.byteLength - 4);
+      const batt = p.getUint8(0);
+      const chg = p.getUint8(1);
+      const mv = p.getUint16(2, true);
+      const steps = p.getUint32(4, true);
+      const hr = p.getUint16(8, true);
+      const bl = p.getUint8(10);
+      const flags = p.getUint8(11);
+      const chgTxt = chg === 1 ? '充电中' : chg === 2 ? '已充满' : '电池';
+      $('stBatt').textContent = `${batt}% (${mv}mV · ${chgTxt})`;
+      $('stSteps').textContent = `${steps} 步`;
+      $('stHr').textContent = hr > 0 ? `${hr} bpm` : '--';
+      const tags = [];
+      if (flags & 1) tags.push('勿扰');
+      if (flags & 2) tags.push('夜间');
+      if (flags & 4) tags.push('码表');
+      $('stMode').textContent = `${bl}% · ${tags.length ? tags.join('/') : '日间'}`;
+    } else if (u8[2] === 0x83 && u8[3] >= 26 && u8.length >= 30) {
+      const p = new DataView(u8.buffer, u8.byteOffset + 4, u8.byteLength - 4);
+      const d = {
+        mx: p.getInt16(0, true), my: p.getInt16(2, true), mz: p.getInt16(4, true),
+        ax: p.getInt16(6, true), ay: p.getInt16(8, true), az: p.getInt16(10, true),
+        ox: p.getInt16(12, true), oy: p.getInt16(14, true), oz: p.getInt16(16, true),
+        heading: p.getInt16(18, true),
+        fieldU16: p.getUint16(20, true),
+        state: p.getUint8(22),
+        calPct: p.getUint8(23),
+        calFlags: p.getUint8(24),
+        tilt: p.getUint8(25),
+      };
+      cmpLast = d;
+      const stNames = ['不可用', '空闲', '校准中', '已就绪'];
+      const stTxt = stNames[d.state] || String(d.state);
+      const interf = (d.calFlags & 4) !== 0;
+      $('cmpHead').textContent = `${d.heading}° ${dirCn(d.heading)}`;
+      $('cmpField').textContent = `${d.tilt}° · ${(d.fieldU16 / 16).toFixed(1)}uT${interf ? ' (干扰)' : ''}`;
+      $('cmpCal').textContent = `${stTxt} ${d.calPct}%`;
+      $('cmpOff').textContent = `[${(d.ox / 16).toFixed(1)}, ${(d.oy / 16).toFixed(1)}, ${(d.oz / 16).toFixed(1)}]`;
+      $('cmpRawM').textContent = `[${d.mx},${d.my},${d.mz}] (${(d.mx / 16).toFixed(1)},${(d.my / 16).toFixed(1)},${(d.mz / 16).toFixed(1)})`;
+      $('cmpRawA').textContent = `[${d.ax},${d.ay},${d.az}] (${(d.ax / 16384).toFixed(2)},${(d.ay / 16384).toFixed(2)},${(d.az / 16384).toFixed(2)}g)`;
+      if (d.state >= 2 && (d.mx !== 0 || d.my !== 0 || d.mz !== 0)) {
+        cmpPts.push(d);
+        if (cmpPts.length > 300) cmpPts.shift();
+      }
+      drawCmpDial(d);
+      drawCmpScatter();
+    } else if (u8[2] === 0x84 && u8[3] >= 2 && u8.length >= 6) {
+      const flags = u8[4];
+      const dropped = u8[5];
+      const chunk = u8.subarray(6, 4 + u8[3]);
+      if ((flags & 0x01) !== 0) {
+        appendFwLog(`\n[SPI SRAM 日志缓冲溢出，丢弃 ${dropped} B]\n`);
+      }
+      if (chunk.length > 0) {
+        appendFwLog(fwDec.decode(chunk, { stream: true }));
+      }
+    } else if (u8[2] === 0x85 && u8.length >= 4 + u8[3]) {
+      const payload = u8.slice(4, 4 + u8[3]);
+      if (fontWaiter) {
+        const w = fontWaiter;
+        fontWaiter = null;
+        w.resolve(payload);
+      }
+    } else if (u8[2] === 0x86 && u8.length >= 4 + u8[3]) {
+      const payload = u8.slice(4, 4 + u8[3]);
+      if (fwWaiter) {
+        const w = fwWaiter;
+        fwWaiter = null;
+        w.resolve(payload);
+      }
+    }
+    return u8[2];
+  }
+
+  function handleNotify(ev) {
+    const dv = ev.target.value;
+    const u8 = new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength).slice();
+    rxBusy = rxBusy.then(async () => {
+      if (u8.length < 4 || u8[0] !== MAGIC || u8[1] !== VERSION) return;
+
+      if (u8[2] === 0x82 && u8[3] === 9 && u8.length >= 13) {
+        log(`RX (${u8.length}B): ${hex(u8)}`);
+        if (helloWaiter) {
+          helloWaiter.resolve(u8.slice(5, 13));
+          helloWaiter = null;
+        }
+        return;
+      }
+
+      if (u8[2] === 0x0F && u8.length >= 21 && u8[3] === u8.length - 4 && aesKey && sessionNonce) {
+        const seq = new DataView(u8.buffer, u8.byteOffset + 4, 4).getUint32(0, true);
+        if ((seq & 0x80000000) === 0 || (seq >>> 0) <= rxSeq) {
+          log('RX 拒绝：序号异常或重放');
+          return;
+        }
+        const iv = new Uint8Array(12);
+        iv.set(sessionNonce, 0);
+        new DataView(iv.buffer).setUint32(8, seq, true);
+        try {
+          const inner = new Uint8Array(await crypto.subtle.decrypt(
+            { name: 'AES-GCM', iv, additionalData: u8.subarray(0, 4), tagLength: 96 },
+            aesKey,
+            u8.subarray(8)
+          ));
+          rxSeq = seq >>> 0;
+          const innerType = handleInnerFrame(inner);
+          const muteCmp = innerType === 0x83 && cmpTimer !== null && !$('cmpLogHex').checked;
+          const muteDbg = innerType === 0x84 && $('dbgMuteHex').checked;
+          const muteFont = (innerType === 0x85 && fontOtaRunning) || (innerType === 0x86 && fwOtaRunning);
+          if (!muteCmp && !muteDbg && !muteFont) log(`RX (${u8.length}B): ${hex(u8)}`);
+        } catch (e) {
+          log('RX 解密失败：口令错误或数据被篡改');
+        }
+      } else {
+        log(`RX (${u8.length}B): ${hex(u8)}`);
+      }
+    });
+  }
+
+  async function connect(scanAll = false) {
+    if (!navigator.bluetooth) {
+      log('错误：当前浏览器不支持 Web Bluetooth（请用 Chrome/Edge）。');
+      return;
+    }
+    if (!window.crypto || !crypto.subtle) {
+      log('错误：当前页面不支持 Web Crypto（需 HTTPS 或 localhost）。');
+      return;
+    }
+    try {
+      const pass = $('blePass').value || 'watch52832';
+      localStorage.setItem('watch_ble_pass', pass);
+      aesKey = await deriveKey(pass);
+
+      device = await navigator.bluetooth.requestDevice(scanAll ? {
+        acceptAllDevices: true,
+        optionalServices: [SVC_UUID],
+      } : {
+        filters: [{ services: [SVC_UUID] }, { namePrefix: 'Watch' }],
+        optionalServices: [SVC_UUID],
+      });
+      device.addEventListener('gattserverdisconnected', () => {
+        log('BLE 已断开');
+        rxChar = null; txChar = null;
+        setConnectedUi(false);
+      });
+      log(`正在连接 ${device.name || device.id}...`);
+      const server = await device.gatt.connect();
+      const svc = await server.getPrimaryService(SVC_UUID);
+      rxChar = await svc.getCharacteristic(RX_UUID);
+      txChar = await svc.getCharacteristic(TX_UUID);
+      try {
+        fontChar = await svc.getCharacteristic(FONT_DATA_UUID);
+      } catch (_e) {
+        fontChar = null;
+      }
+      await txChar.startNotifications();
+      txChar.addEventListener('characteristicvaluechanged', handleNotify);
+
+      log('正在进行 AES-GCM 握手 (0x11)...');
+      const noncePromise = new Promise((resolve, reject) => {
+        const timer = setTimeout(() => {
+          if (helloWaiter) { helloWaiter = null; reject(new Error('握手超时')); }
+        }, 5000);
+        helloWaiter = {
+          resolve: (n) => { clearTimeout(timer); resolve(n); },
+          reject: (e) => { clearTimeout(timer); reject(e); },
+        };
+      });
+      await sendRawFrame(frame(0x11, new Uint8Array(0)));
+      sessionNonce = await noncePromise;
+      txSeq = 0; rxSeq = 0;
+
+      setConnectedUi(true, device.name);
+      $('fontStatus').textContent = fontChar ? '高速通道已就绪' : '固件无高速通道';
+      $('fwOtaStatus').textContent = fontChar ? '待查询' : '固件无高速通道';
+      $('btnFontFlash').disabled = !fontChar;
+      $('btnFwFlash').disabled = !fontChar;
+      $('btnFwCloudFlash').disabled = !(cloudManifest && fontChar);
+      $('btnFontCloudFlash').disabled = !(cloudExtFont && fontChar);
+      log(`🔒 会话加密就绪 (nonce=${hex(sessionNonce)})，读取状态...`);
+      await sendFrame(frame(0x10, new Uint8Array(0)));
+      queryFwInfo().catch(() => {});
+      if (cloudExtFont) { queryFontInfo().catch(() => {}); }
+      if ($('dbgAutoLog').checked) {
+        dbgStreaming = true;
+        $('btnDbgStream').textContent = '暂停日志';
+        await sendDbgCmd(1, $('dbgMuteHex').checked);
+      }
+    } catch (err) {
+      log(`连接失败: ${err.message}`);
+      disconnect();
+    }
+  }
+
+  function disconnect() {
+    if (device && device.gatt && device.gatt.connected) {
+      device.gatt.disconnect();
+    }
+  }
+
+  async function syncTime() {
+    const now = Date.now();
+    const targetMs = Math.ceil((now + 120) / 1000) * 1000;
+    const waitMs = Math.max(0, targetMs - now - 80);
+    if (waitMs > 0) {
+      await new Promise((r) => setTimeout(r, waitMs));
+    }
+    const d = new Date(targetMs);
+    const buf = new Uint8Array(8);
+    const dv = new DataView(buf.buffer);
+    dv.setUint16(0, d.getFullYear(), true);
+    buf[2] = d.getMonth() + 1;
+    buf[3] = d.getDate();
+    buf[4] = d.getDay();
+    buf[5] = d.getHours();
+    buf[6] = d.getMinutes();
+    buf[7] = d.getSeconds();
+    log(`整秒校时目标: ${d.toLocaleString('zh-CN', { hour12: false })}`);
+    return sendFrame(frame(0x01, buf));
+  }
+
+  function clipUtf8(str, maxBytes) {
+    let bytes = enc.encode(str || '');
+    if (bytes.length <= maxBytes) return bytes;
+    let n = maxBytes;
+    while (n > 0 && (bytes[n] & 0xc0) === 0x80) n--;
+    return bytes.slice(0, n);
+  }
+
+  function sendNotify() {
+    const t = clipUtf8($('ntTitle').value, 28);
+    const b = clipUtf8($('ntBody').value, 60);
+    const buf = new Uint8Array(3 + t.length + b.length);
+    buf[0] = parseInt($('ntAccent').value, 10) & 0x07;
+    buf[1] = t.length;
+    buf[2] = b.length;
+    buf.set(t, 3);
+    buf.set(b, 3 + t.length);
+    return sendFrame(frame(0x02, buf));
+  }
+
+  function buildBikeFrame(activeOverride = null, autoOpenOverride = null) {
+    const active = activeOverride !== null ? activeOverride : $('bkActive').checked;
+    const autoOpen = autoOpenOverride !== null ? autoOpenOverride : $('bkAutoOpen').checked;
+    const turn = parseInt($('bkTurn').value, 10) || 0;
+    const speedX10 = Math.round(Math.max(0, parseFloat($('bkSpeed').value) || 0) * 10);
+    const tripM = Math.max(0, parseInt($('bkTripM').value, 10) || 0);
+    const nextM = Math.max(0, parseInt($('bkNextM').value, 10) || 0);
+    const elapsedS = Math.max(0, parseInt($('bkElapsed').value, 10) || 0);
+    const remainM = Math.min(255, Math.max(0, parseInt($('bkRemain').value, 10) || 0));
+    const road = clipUtf8($('bkRoad').value, 31);
+
+    const buf = new Uint8Array(16 + road.length);
+    const dv = new DataView(buf.buffer);
+    buf[0] = (active ? 1 : 0) | (autoOpen ? 2 : 0);
+    buf[1] = turn;
+    dv.setUint16(2, speedX10, true);
+    dv.setUint32(4, tripM, true);
+    dv.setUint32(8, nextM, true);
+    dv.setUint16(12, Math.min(65535, elapsedS), true);
+    buf[14] = remainM;
+    buf[15] = road.length;
+    buf.set(road, 16);
+    return frame(0x03, buf);
+  }
+
+  function stopDemo() {
+    if (demoTimer) {
+      clearInterval(demoTimer);
+      demoTimer = null;
+      $('btnDemo').textContent = '启动 1Hz 模拟骑行';
+    }
+  }
+
+  function toggleDemo() {
+    if (demoTimer) {
+      stopDemo();
+      return;
+    }
+    stopGps();
+    demoStep = 0;
+    const legs = [
+      { turn: 1, road: '世纪大道', dist: 320, spd: 25.4 },
+      { turn: 2, road: '滨江大道辅路', dist: 140, spd: 22.1 },
+      { turn: 5, road: '东江大桥上桥口', dist: 85, spd: 28.8 },
+      { turn: 3, road: '沿江绿道东段', dist: 50, spd: 19.6 },
+      { turn: 7, road: '滨江公园终点', dist: 15, spd: 12.0 },
+    ];
+    $('btnDemo').textContent = '停止模拟骑行';
+    demoTimer = setInterval(() => {
+      const leg = legs[Math.floor(demoStep / 6) % legs.length];
+      const remD = Math.max(10, leg.dist - (demoStep % 6) * 18);
+      const spd = Math.max(5, leg.spd + Math.sin(demoStep * 0.7) * 1.8);
+      $('bkTurn').value = String(leg.turn);
+      $('bkRoad').value = leg.road;
+      $('bkNextM').value = String(remD);
+      $('bkSpeed').value = spd.toFixed(1);
+      $('bkTripM').value = String((parseInt($('bkTripM').value, 10) || 0) + Math.round(spd / 3.6));
+      $('bkElapsed').value = String((parseInt($('bkElapsed').value, 10) || 0) + 1);
+      $('bkActive').checked = true;
+      sendFrame(buildBikeFrame(true, demoStep === 0));
+      demoStep++;
+    }, 1000);
+  }
+
+  function haversineM(lat1, lon1, lat2, lon2) {
+    const R = 6371000;
+    const rad = Math.PI / 180;
+    const dLat = (lat2 - lat1) * rad;
+    const dLon = (lon2 - lon1) * rad;
+    const a = Math.sin(dLat / 2) ** 2 +
+              Math.cos(lat1 * rad) * Math.cos(lat2 * rad) * Math.sin(dLon / 2) ** 2;
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+
+  function stopGps() {
+    if (gpsWatchId !== null) {
+      navigator.geolocation.clearWatch(gpsWatchId);
+      gpsWatchId = null;
+      $('btnGps').textContent = '开启浏览器 GPS 实测';
+    }
+  }
+
+  function toggleGps() {
+    if (gpsWatchId !== null) {
+      stopGps();
+      return;
+    }
+    if (!navigator.geolocation) {
+      log('当前浏览器不支持 Geolocation');
+      return;
+    }
+    stopDemo();
+    gpsLast = null;
+    gpsTripM = 0;
+    gpsStartMs = Date.now();
+    $('btnGps').textContent = '停止 GPS 实测';
+    gpsWatchId = navigator.geolocation.watchPosition((pos) => {
+      const c = pos.coords;
+      if (gpsLast) {
+        const d = haversineM(gpsLast.latitude, gpsLast.longitude, c.latitude, c.longitude);
+        if (d > 1 && d < 100) gpsTripM += d;
+      }
+      gpsLast = c;
+      const spdKmh = c.speed !== null && c.speed >= 0 ? c.speed * 3.6 : 0;
+      $('bkSpeed').value = spdKmh.toFixed(1);
+      $('bkTripM').value = String(Math.round(gpsTripM));
+      $('bkElapsed').value = String(Math.floor((Date.now() - gpsStartMs) / 1000));
+      $('bkActive').checked = true;
+      sendFrame(buildBikeFrame(true, true));
+    }, (err) => {
+      log(`GPS 错误: ${err.message}`);
+    }, { enableHighAccuracy: true, maximumAge: 500 });
+  }
+
+  function sendCmpCmd(cmd, quiet = false) {
+    return sendFrame(frame(0x12, new Uint8Array([cmd])), quiet);
+  }
+
+  function sendDbgCmd(cmd, quiet = false) {
+    return sendFrame(frame(0x13, new Uint8Array([cmd])), quiet);
+  }
+
+  function stopCmpPoll() {
+    if (cmpTimer) {
+      clearInterval(cmpTimer);
+      cmpTimer = null;
+      $('btnCmpPoll').textContent = '开启实时调试 (300ms)';
+    }
+  }
+
+  function toggleCmpPoll() {
+    if (cmpTimer) {
+      stopCmpPoll();
+      sendCmpCmd(3);
+      return;
+    }
+    sendCmpCmd(1, !$('cmpLogHex').checked);
+    $('btnCmpPoll').textContent = '停止实时调试';
+    cmpTimer = setInterval(() => {
+      if (cmpBusy) return;
+      cmpBusy = true;
+      sendCmpCmd(1, !$('cmpLogHex').checked).finally(() => { cmpBusy = false; });
+    }, 300);
+  }
+
+  const CRC32_TAB = (() => {
+    const t = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      t[i] = c >>> 0;
+    }
+    return t;
+  })();
+
+  function crc32(u8, start = 0, end = u8.length) {
+    let c = 0xFFFFFFFF;
+    for (let i = start; i < end; i++) c = CRC32_TAB[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+    return (c ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function validateWfntBytes(u8) {
+    if (u8.length < 64 || u8.length > 0x140000) throw new Error(`文件大小异常: ${u8.length} B`);
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const magic = dv.getUint32(0, true);
+    const ver = dv.getUint16(4, true);
+    const flags = dv.getUint16(6, true);
+    const glyphs = dv.getUint32(8, true);
+    const total = dv.getUint32(12, true);
+    const hdrCrc = dv.getUint32(16, true);
+    if (magic !== 0x544E4657 || ver !== 1 || (flags & 1) === 0 || glyphs === 0 || total !== u8.length) {
+      throw new Error('无效的 WFNT v1 字库文件');
+    }
+    const calc = crc32(u8, 64, total);
+    if (calc !== hdrCrc) throw new Error(`WFNT CRC 校验失败: 0x${calc.toString(16)} != 0x${hdrCrc.toString(16)}`);
+    return { glyphs, total, crc: hdrCrc };
+  }
+
+  async function otaCmd(msgType, payload, setWaiter, label, timeoutMs = 10000, quiet = true) {
+    const p = new Promise((resolve, reject) => {
+      const t = setTimeout(() => {
+        setWaiter(null);
+        reject(new Error(`${label}指令超时`));
+      }, timeoutMs);
+      setWaiter({
+        resolve: (d) => { clearTimeout(t); resolve(d); },
+        reject: (e) => { clearTimeout(t); reject(e); },
+      });
+    });
+    await sendFrame(frame(msgType, payload), quiet);
+    const rsp = await p;
+    if (rsp.length < 2 || rsp[0] !== payload[0]) throw new Error(`${label}响应异常`);
+    return rsp;
+  }
+
+  function fontCmd(payload, timeoutMs = 10000, quiet = true) {
+    return otaCmd(0x14, payload, (w) => { fontWaiter = w; }, '字库', timeoutMs, quiet);
+  }
+
+  function fwCmd(payload, timeoutMs = 12000, quiet = true) {
+    return otaCmd(0x15, payload, (w) => { fwWaiter = w; }, '固件OTA', timeoutMs, quiet);
+  }
+
+  function parseFontInfo(rsp) {
+    if (rsp.length < 24 || rsp[1] !== 0) throw new Error(`字库状态失败 (${rsp[1]})`);
+    const dv = new DataView(rsp.buffer, rsp.byteOffset, rsp.byteLength);
+    return {
+      ready: (rsp[2] & 1) !== 0,
+      attMtu: dv.getUint16(4, true),
+      maxBlk: dv.getUint16(6, true),
+      partSize: dv.getUint32(8, true),
+      glyphs: dv.getUint32(12, true),
+      totalSize: dv.getUint32(16, true),
+      crc32: dv.getUint32(20, true),
+    };
+  }
+
+  function parseFwInfo(rsp) {
+    if (rsp.length < 36 || rsp[1] !== 0) throw new Error(`固件状态失败 (${rsp[1]})`);
+    const dv = new DataView(rsp.buffer, rsp.byteOffset, rsp.byteLength);
+    const flags = rsp[2];
+    let verEnd = 20;
+    while (verEnd < 36 && rsp[verEnd] !== 0) verEnd++;
+    const version = dec.decode(rsp.subarray(20, verEnd));
+    return {
+      mcuboot: (flags & 1) !== 0,
+      confirmed: (flags & 2) !== 0,
+      slot1Ready: (flags & 4) !== 0,
+      swapType: rsp[3],
+      attMtu: dv.getUint16(4, true),
+      maxBlk: dv.getUint16(6, true),
+      slot1Size: dv.getUint32(8, true),
+      semVer: `${rsp[12]}.${rsp[13]}.${dv.getUint16(14, true)}+${dv.getUint32(16, true)}`,
+      version,
+    };
+  }
+
+  function validateMcubootBytes(u8) {
+    if (u8.length < 512 || u8.length > 0x6F000) throw new Error(`固件大小异常: ${u8.length} B`);
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    const magic = dv.getUint32(0, true);
+    const hdrSz = dv.getUint16(8, true);
+    const imgSz = dv.getUint32(12, true);
+    if (magic !== 0x96F3B83D || hdrSz < 32 || imgSz === 0 || hdrSz + imgSz > u8.length) {
+      throw new Error('无效的 MCUboot 签名固件 (*signed.bin)');
+    }
+    const ver = `${u8[20]}.${u8[21]}.${dv.getUint16(22, true)}+${dv.getUint32(24, true)}`;
+    return { ver, total: u8.length };
+  }
+
+  async function writeHighSpeedChunk(seq, slice) {
+    const pkt = new Uint8Array(2 + slice.length);
+    pkt[0] = seq & 0xFF;
+    pkt[1] = (seq >> 8) & 0xFF;
+    pkt.set(slice, 2);
+    if (fontChar.writeValueWithoutResponse) {
+      await fontChar.writeValueWithoutResponse(pkt);
+    } else {
+      await fontChar.writeValue(pkt);
+    }
+  }
+
+  async function runHighSpeedUpload({ cmdFn, parseInfoFn, u8, skipChecked, fastEraseChecked, isAborted, progEl, statusEl, txtEl, label }) {
+    let otaActive = false;
+    const t0 = performance.now();
+    try {
+      const bReq = new Uint8Array(5);
+      bReq[0] = 0x02;
+      new DataView(bReq.buffer).setUint32(1, u8.length, true);
+      const bInfo = parseInfoFn(await cmdFn(bReq, 8000, false));
+      otaActive = true;
+      await new Promise((r) => setTimeout(r, 300));
+      const info2 = parseInfoFn(await cmdFn(new Uint8Array([0x01])));
+
+      const chunkSize = Math.min(240, Math.max(16, (info2.attMtu - 5) & ~3));
+      const maxBlk = Math.min(bInfo.maxBlk, 28672);
+      let blkSize = Math.min(maxBlk, Math.floor((chunkSize * 256) / 4096) * 4096);
+      if (blkSize < 4096) blkSize = 4096;
+
+      const blocks = [];
+      for (let off = 0; off < u8.length; off += blkSize) {
+        const end = Math.min(u8.length, off + blkSize);
+        blocks.push({ off, end, crc: crc32(u8, off, end) });
+      }
+      log(`${label}开始: ${(u8.length / 1024).toFixed(1)} KB, MTU=${info2.attMtu}, chunk=${chunkSize} B, block=${blkSize / 1024} KB`);
+
+      let dirty = blocks.map((_, i) => i);
+      if (skipChecked) {
+        dirty = [];
+        let skipped = 0;
+        for (let s = 0; s < blocks.length; s += 20) {
+          if (isAborted()) throw new Error('用户取消');
+          const cnt = Math.min(20, blocks.length - s);
+          const req = new Uint8Array(8);
+          const dv = new DataView(req.buffer);
+          req[0] = 0x03;
+          dv.setUint32(1, blocks[s].off, true);
+          dv.setUint16(5, blkSize, true);
+          req[7] = cnt;
+          const rsp = await cmdFn(req, 10000);
+          if (rsp[1] !== 0) throw new Error(`CRC_MAP 失败 (${rsp[1]})`);
+          const rdv = new DataView(rsp.buffer, rsp.byteOffset, rsp.byteLength);
+          for (let j = 0; j < rsp[2]; j++) {
+            const rcrc = rdv.getUint32(3 + j * 4, true);
+            if (rcrc === blocks[s + j].crc) skipped++;
+            else dirty.push(s + j);
+          }
+        }
+        txtEl.textContent = `CRC32 扫描完成: 跳过 ${skipped}/${blocks.length} 块，待写 ${dirty.length} 块`;
+        log(txtEl.textContent);
+      }
+
+      let commitFlags = 0;
+      if (fastEraseChecked && dirty.length >= Math.max(2, Math.floor(blocks.length / 2))) {
+        const alignedTotal = Math.ceil(u8.length / 4096) * 4096;
+        txtEl.textContent = `正在 64KB 极速预擦除 (${(alignedTotal / 1024).toFixed(0)} KB)...`;
+        for (let eoff = 0; eoff < alignedTotal; eoff += 65536) {
+          if (isAborted()) throw new Error('用户取消');
+          const elen = Math.min(65536, alignedTotal - eoff);
+          const er = new Uint8Array(9);
+          er[0] = 0x04;
+          new DataView(er.buffer).setUint32(1, eoff, true);
+          new DataView(er.buffer).setUint32(5, elen, true);
+          const ersp = await cmdFn(er, 12000);
+          if (ersp[1] !== 0) throw new Error(`擦除失败 (${ersp[1]})`);
+        }
+        commitFlags |= 0x01;
+        dirty = blocks.map((_, i) => i);
+      }
+
+      const dirtyTotal = dirty.reduce((a, i) => a + (blocks[i].end - blocks[i].off), 0);
+      let written = 0;
+      let paceMs = 0;
+      const tx0 = performance.now();
+
+      for (let k = 0; k < dirty.length; k++) {
+        if (isAborted()) throw new Error('用户取消');
+        const b = blocks[dirty[k]];
+        const blen = b.end - b.off;
+        const stReq = new Uint8Array(9);
+        const sdv = new DataView(stReq.buffer);
+        stReq[0] = 0x05;
+        sdv.setUint32(1, b.off, true);
+        sdv.setUint16(5, blen, true);
+        sdv.setUint16(7, chunkSize, true);
+        const stRsp = await cmdFn(stReq, 6000);
+        if (stRsp[1] !== 0) throw new Error(`BLK_START 失败 (${stRsp[1]})`);
+        const nchunks = new DataView(stRsp.buffer, stRsp.byteOffset, stRsp.byteLength).getUint16(2, true);
+
+        let pending = Array.from({ length: nchunks }, (_, idx) => idx);
+        let okBlk = false;
+        for (let rnd = 0; rnd < 6; rnd++) {
+          for (const seq of pending) {
+            if (isAborted()) throw new Error('用户取消');
+            const s = b.off + seq * chunkSize;
+            const e = Math.min(b.end, s + chunkSize);
+            await writeHighSpeedChunk(seq, u8.subarray(s, e));
+            if (paceMs > 0) await new Promise((r) => setTimeout(r, paceMs));
+          }
+          const cReq = new Uint8Array(10);
+          const cdv = new DataView(cReq.buffer);
+          cReq[0] = 0x06;
+          cdv.setUint32(1, b.off, true);
+          cdv.setUint32(5, b.crc, true);
+          cReq[9] = commitFlags;
+          const cRsp = await cmdFn(cReq, 12000);
+          if (cRsp[1] === 0) { okBlk = true; break; }
+          if (cRsp[1] === 2) {
+            const mcnt = cRsp[2];
+            const mdv = new DataView(cRsp.buffer, cRsp.byteOffset, cRsp.byteLength);
+            pending = [];
+            for (let m = 0; m < mcnt; m++) pending.push(mdv.getUint16(3 + m * 2, true));
+            paceMs = Math.min(5, paceMs + 1);
+            continue;
+          }
+          if (cRsp[1] === 3) {
+            pending = Array.from({ length: nchunks }, (_, idx) => idx);
+            await cmdFn(stReq, 6000);
+            continue;
+          }
+          throw new Error(`BLK_COMMIT 失败 (${cRsp[1]})`);
+        }
+        if (!okBlk) throw new Error(`块 0x${b.off.toString(16)} 写入重试耗尽`);
+
+        written += blen;
+        const dtS = Math.max(0.01, (performance.now() - tx0) / 1000);
+        const rate = (written / 1024) / dtS;
+        const pct = (written * 100) / Math.max(1, dirtyTotal);
+        const eta = (dirtyTotal - written) / Math.max(1, written / dtS);
+        progEl.value = pct;
+        statusEl.textContent = `${pct.toFixed(1)}% · ${rate.toFixed(1)} KB/s`;
+        txtEl.textContent = `写入块 ${k + 1}/${dirty.length} (0x${b.off.toString(16)}) · ${rate.toFixed(1)} KB/s · ETA ${eta.toFixed(1)}s`;
+      }
+      progEl.value = 100;
+      otaActive = false;
+      return t0;
+    } catch (err) {
+      if (otaActive && rxChar) {
+        try { await cmdFn(new Uint8Array([0x08]), 3000, false); } catch (_e) {}
+      }
+      throw err;
+    }
+  }
+
+  async function queryFontInfo() {
+    const info = parseFontInfo(await fontCmd(new Uint8Array([0x01]), 5000, false));
+    let cloudTag = '';
+    if (cloudExtFont && cloudExtFont.wfnt_crc32) {
+      const targetCrc = parseInt(String(cloudExtFont.wfnt_crc32), 16) >>> 0;
+      if (info.ready && info.crc32 === targetCrc) {
+        cloudTag = ' · 已是云端最新';
+      } else {
+        cloudTag = ' · 可一键更新';
+      }
+    }
+    $('fontStatus').textContent = (info.ready ? `${info.glyphs} 字 · MTU ${info.attMtu}` : `未载入 · MTU ${info.attMtu}`) + cloudTag;
+    $('fontProgTxt').textContent = info.ready
+      ? `已载入字库: ${info.glyphs} 字 (${(info.totalSize / 1024).toFixed(1)} KB, CRC=0x${info.crc32.toString(16).padStart(8, '0')}), ATT MTU=${info.attMtu}${cloudTag}`
+      : `字库未就绪, ATT MTU=${info.attMtu}, 分区=${(info.partSize / 1024).toFixed(0)} KB`;
+    log($('fontProgTxt').textContent);
+  }
+
+  async function verifyFontRemote() {
+    const rsp = await fontCmd(new Uint8Array([0x07]), 20000, false);
+    const dv = new DataView(rsp.buffer, rsp.byteOffset, rsp.byteLength);
+    const ok = rsp[1] === 0;
+    const glyphs = dv.getUint32(2, true), sz = dv.getUint32(6, true), c = dv.getUint32(10, true);
+    const msg = ok ? `整库校验通过: ${glyphs} 字 (${sz} B, CRC=0x${c.toString(16).padStart(8, '0')})` : `整库校验失败 (status=${rsp[1]})`;
+    $('fontProgTxt').textContent = msg;
+    log(msg);
+  }
+
+  async function flashFontBytes(u8, label = 'BLE 极速字库') {
+    if (!fontChar) { log('当前固件不支持高速字库特征'); return; }
+    if (fontOtaRunning || fwOtaRunning) { log('已有无线传输正在进行'); return; }
+    const meta = validateWfntBytes(u8);
+
+    fontOtaRunning = true;
+    fontAbortReq = false;
+    $('btnFontFlash').disabled = true;
+    $('btnFontCloudFlash').disabled = true;
+    $('btnFontInfo').disabled = true;
+    $('btnFontVerify').disabled = true;
+    $('btnFontAbort').disabled = false;
+    $('fontProg').value = 0;
+
+    try {
+      const t0 = await runHighSpeedUpload({
+        cmdFn: fontCmd,
+        parseInfoFn: parseFontInfo,
+        u8,
+        skipChecked: $('fontSkip').checked,
+        fastEraseChecked: $('fontFastErase').checked,
+        isAborted: () => fontAbortReq,
+        progEl: $('fontProg'),
+        statusEl: $('fontStatus'),
+        txtEl: $('fontProgTxt'),
+        label: `${label} (${meta.glyphs} 字)`,
+      });
+
+      const vrsp = await fontCmd(new Uint8Array([0x07]), 20000, false);
+      const vdv = new DataView(vrsp.buffer, vrsp.byteOffset, vrsp.byteLength);
+      if (vrsp[1] !== 0) throw new Error(`整库校验失败 (${vrsp[1]})`);
+      const totS = ((performance.now() - t0) / 1000).toFixed(1);
+      const eff = ((u8.length / 1024) / Math.max(0.01, Number(totS))).toFixed(1);
+      const msg = `烧录完成 (${totS}s, 有效 ${eff} KB/s): ${vdv.getUint32(2, true)} 字`;
+      $('fontStatus').textContent = '烧录完成';
+      $('fontProgTxt').textContent = msg;
+      log(msg);
+    } catch (err) {
+      $('fontStatus').textContent = '失败/中断';
+      $('fontProgTxt').textContent = `错误: ${err.message}`;
+      log(`字库烧录中断: ${err.message}`);
+    } finally {
+      fontOtaRunning = false;
+      fontAbortReq = false;
+      $('btnFontAbort').disabled = true;
+      const ok = !!rxChar;
+      $('btnFontInfo').disabled = !ok;
+      $('btnFontVerify').disabled = !ok;
+      $('btnFontFlash').disabled = !(ok && fontChar);
+      $('btnFontCloudFlash').disabled = !(ok && cloudExtFont && fontChar);
+    }
+  }
+
+  async function startFontFlash() {
+    const file = $('fontFile').files && $('fontFile').files[0];
+    if (!file) { log('请先选择 watch_extfont.bin'); return; }
+    const u8 = new Uint8Array(await file.arrayBuffer());
+    return flashFontBytes(u8, '本地字库烧录');
+  }
+
+  async function queryFwInfo() {
+    const info = parseFwInfo(await fwCmd(new Uint8Array([0x01]), 5000, false));
+    $('fwCurVer').textContent = `v${info.version || info.semVer} (${info.semVer})`;
+    $('fwBootState').textContent = info.mcuboot
+      ? `${info.confirmed ? '已确认' : '待确认'} · Slot1 ${(info.slot1Size / 1024).toFixed(0)} KB`
+      : '未启用 MCUboot';
+    let hint = `MCUboot=${info.mcuboot ? '是' : '否'}, confirmed=${info.confirmed ? '是' : '否'}, 当前=v${info.version || info.semVer}, MTU=${info.attMtu}`;
+    if (cloudManifest && cloudManifest.version) {
+      if (info.version && info.version === cloudManifest.version) {
+        $('fwOtaStatus').textContent = '已是最新';
+        hint += ' · 已是云端最新';
+      } else {
+        $('fwOtaStatus').textContent = `可升级 v${cloudManifest.version}`;
+        hint += ` · 发现云端新版本 v${cloudManifest.version}`;
+      }
+    } else {
+      $('fwOtaStatus').textContent = info.mcuboot ? 'MCUboot 就绪' : '不支持 OTA';
+    }
+    $('fwProgTxt').textContent = hint;
+    log(`固件信息: ${hint}`);
+  }
+
+  async function flashFwBytes(u8, label = 'BLE 固件升级') {
+    if (!fontChar) { log('当前固件不支持高速数据特征'); return; }
+    if (fontOtaRunning || fwOtaRunning) { log('已有无线传输正在进行'); return; }
+    const meta = validateMcubootBytes(u8);
+
+    fwOtaRunning = true;
+    fwAbortReq = false;
+    $('btnFwFlash').disabled = true;
+    $('btnFwCloudFlash').disabled = true;
+    $('btnFwInfo').disabled = true;
+    $('btnFwAbort').disabled = false;
+    $('fwProg').value = 0;
+
+    try {
+      const info = parseFwInfo(await fwCmd(new Uint8Array([0x01]), 5000, false));
+      if (!info.mcuboot || !info.slot1Ready) {
+        throw new Error('手表当前未启用 MCUboot 外挂槽，请先通过 J-Link 刷入带 MCUboot 的出厂底包');
+      }
+      if (u8.length > info.slot1Size) {
+        throw new Error(`固件体积 (${u8.length} B) 超出 Slot1 容量 (${info.slot1Size} B)`);
+      }
+
+      const t0 = await runHighSpeedUpload({
+        cmdFn: fwCmd,
+        parseInfoFn: parseFwInfo,
+        u8,
+        skipChecked: $('fwSkip').checked,
+        fastEraseChecked: $('fwFastErase').checked,
+        isAborted: () => fwAbortReq,
+        progEl: $('fwProg'),
+        statusEl: $('fwOtaStatus'),
+        txtEl: $('fwProgTxt'),
+        label: `${label} (${meta.ver})`,
+      });
+
+      const fullCrc = crc32(u8, 0, u8.length);
+      $('fwProgTxt').textContent = `正在校验 Slot1 整包 CRC32 (0x${fullCrc.toString(16).padStart(8, '0')}) 并触发重启...`;
+      const aReq = new Uint8Array(10);
+      const adv = new DataView(aReq.buffer);
+      aReq[0] = 0x07;
+      adv.setUint32(1, u8.length, true);
+      adv.setUint32(5, fullCrc, true);
+      aReq[9] = 1; // BOOT_UPGRADE_TEST + reboot
+      const arsp = await fwCmd(aReq, 30000, false);
+      if (arsp[1] !== 0) throw new Error(`APPLY 校验/切换失败 (${arsp[1]})`);
+
+      const totS = ((performance.now() - t0) / 1000).toFixed(1);
+      const eff = ((u8.length / 1024) / Math.max(0.01, Number(totS))).toFixed(1);
+      const msg = `升级包写入并验签准备就绪 (${totS}s, ${eff} KB/s)，手表正在重启搬运固件，请约 10–15 秒后点击「连接手表」确认新版本。`;
+      $('fwOtaStatus').textContent = '等待手表重启';
+      $('fwProgTxt').textContent = msg;
+      log(msg);
+    } catch (err) {
+      $('fwOtaStatus').textContent = '失败/中断';
+      $('fwProgTxt').textContent = `错误: ${err.message}`;
+      log(`固件升级中断: ${err.message}`);
+    } finally {
+      fwOtaRunning = false;
+      fwAbortReq = false;
+      $('btnFwAbort').disabled = true;
+      const ok = !!rxChar;
+      $('btnFwInfo').disabled = !ok;
+      $('btnFwFlash').disabled = !(ok && fontChar);
+      $('btnFwCloudFlash').disabled = !(ok && cloudManifest && fontChar);
+    }
+  }
+
+  async function startFwFlash() {
+    const file = $('fwFile').files && $('fwFile').files[0];
+    if (!file) { log('请先选择签名固件 (*signed.bin)'); return; }
+    const u8 = new Uint8Array(await file.arrayBuffer());
+    return flashFwBytes(u8, '本地固件 OTA');
+  }
+
+  async function fetchCloudVerified(relPathOrUrl, expectSize, expectSha256, statusEl, txtEl) {
+    const targetUrl = relPathOrUrl.startsWith('http') ? relPathOrUrl : `../${relPathOrUrl}`;
+    statusEl.textContent = '下载中…';
+    txtEl.textContent = `正在从云端拉取 ${targetUrl} 并校验 SHA-256...`;
+    const res = await fetch(targetUrl, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const buf = await res.arrayBuffer();
+    if (expectSize && buf.byteLength !== Number(expectSize)) {
+      throw new Error(`文件大小不匹配 (${buf.byteLength} != ${expectSize})`);
+    }
+    if (expectSha256 && crypto && crypto.subtle) {
+      const digest = await crypto.subtle.digest('SHA-256', buf);
+      const hexStr = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2, '0')).join('');
+      if (hexStr !== String(expectSha256).toLowerCase()) {
+        throw new Error('SHA-256 校验失败');
+      }
+    }
+    return new Uint8Array(buf);
+  }
+
+  async function loadCloudManifest() {
+    if (location.protocol === 'file:') return;
+    try {
+      const res = await fetch('../manifest.json', { cache: 'no-store' });
+      if (!res.ok) return;
+      const m = await res.json();
+      if (!m || !m.version || !m.bin) return;
+      cloudManifest = m;
+      $('hubBackWrap').hidden = false;
+      $('fwCloudVer').textContent = `v${m.version} · ${((m.size || 0) / 1024).toFixed(1)} KB`;
+      $('fwCloudNotes').textContent = m.notes || '已就绪，点击右侧按钮直接通过蓝牙升级';
+      $('fwCloudBox').hidden = false;
+      $('btnFwCloudFlash').disabled = !(rxChar && fontChar);
+
+      const resList = Array.isArray(m.resources) ? m.resources : [];
+      const extFont = resList.find((r) => r && r.id === 'ext_font' && (r.file || r.url));
+      if (extFont) {
+        cloudExtFont = extFont;
+        $('fontCloudVer').textContent = `v${extFont.version || '1'} · ${((extFont.size || 0) / 1024).toFixed(1)} KB`;
+        $('fontCloudDesc').textContent = `${extFont.label || '外挂字库'} (CRC=${extFont.wfnt_crc32 || '--'})`;
+        $('fontCloudBox').hidden = false;
+        $('btnFontCloudFlash').disabled = !(rxChar && fontChar);
+      }
+    } catch (_e) {
+      // Offline/standalone mode: keep cloud boxes hidden
+    }
+  }
+
+  $('btnConnect').onclick = () => connect(false);
+  $('btnConnectAll').onclick = () => connect(true);
+  $('btnDisconnect').onclick = disconnect;
+  $('btnPoll').onclick = () => sendFrame(frame(0x10, new Uint8Array(0)));
+  $('btnTime').onclick = syncTime;
+  $('btnNotify').onclick = sendNotify;
+  $('btnBikeSend').onclick = () => sendFrame(buildBikeFrame());
+  $('btnBikeStop').onclick = () => {
+    stopDemo();
+    stopGps();
+    $('bkActive').checked = false;
+    $('bkSpeed').value = '0';
+    sendFrame(buildBikeFrame(false, false));
+  };
+  $('btnDemo').onclick = toggleDemo;
+  $('btnGps').onclick = toggleGps;
+  $('btnCmpPoll').onclick = toggleCmpPoll;
+  $('btnCmpOnce').onclick = () => sendCmpCmd(1);
+  $('btnCmpRecal').onclick = () => { cmpPts = []; drawCmpScatter(); sendCmpCmd(2); };
+  $('btnCmpStop').onclick = () => { stopCmpPoll(); sendCmpCmd(3); };
+  $('btnCmpClear').onclick = () => { cmpPts = []; drawCmpScatter(); };
+  $('btnCmpCopy').onclick = () => {
+    if (!cmpLast) { log('暂无地磁数据可复制'); return; }
+    const s = JSON.stringify(cmpLast);
+    navigator.clipboard?.writeText(s).then(() => log('已复制地磁诊断 JSON: ' + s)).catch(() => log(s));
+  };
+  $('btnDbgStream').onclick = () => {
+    dbgStreaming = !dbgStreaming;
+    $('btnDbgStream').textContent = dbgStreaming ? '暂停日志' : '开启实时日志';
+    sendDbgCmd(dbgStreaming ? 1 : 2, $('dbgMuteHex').checked);
+  };
+  $('btnDbgSysInfo').onclick = () => {
+    dbgStreaming = true;
+    $('btnDbgStream').textContent = '暂停日志';
+    sendDbgCmd(4);
+  };
+  $('btnDbgHrStart').onclick = () => sendDbgCmd(5);
+  $('btnDbgHrStop').onclick = () => sendDbgCmd(6);
+  $('btnDbgClearBuf').onclick = () => sendDbgCmd(3);
+  $('btnDbgReboot').onclick = () => {
+    appendFwLog('\n[发送远程重启指令]\n');
+    sendDbgCmd(7);
+  };
+  $('btnDbgClearView').onclick = () => { fwLogEl.textContent = ''; };
+  $('btnDbgCopy').onclick = () => {
+    const s = fwLogEl.textContent;
+    if (!s) { log('暂无固件日志可复制'); return; }
+    navigator.clipboard?.writeText(s).then(() => log('已复制固件日志')).catch(() => {});
+  };
+  $('btnFwInfo').onclick = () => queryFwInfo().catch((e) => log(`查询固件失败: ${e.message}`));
+  $('btnFwFlash').onclick = () => startFwFlash();
+  $('btnFwCloudFlash').onclick = async () => {
+    if (!cloudManifest) return;
+    try {
+      const u8 = await fetchCloudVerified(
+        cloudManifest.bin || cloudManifest.url,
+        cloudManifest.size,
+        cloudManifest.sha256,
+        $('fwOtaStatus'),
+        $('fwProgTxt')
+      );
+      await flashFwBytes(u8, `云端固件 v${cloudManifest.version}`);
+    } catch (err) {
+      $('fwOtaStatus').textContent = '下载失败';
+      $('fwProgTxt').textContent = `云端拉取失败: ${err.message}`;
+      log(`云端固件下载失败: ${err.message}`);
+    }
+  };
+  $('btnFwAbort').onclick = () => { fwAbortReq = true; };
+  $('btnFontInfo').onclick = () => queryFontInfo().catch((e) => log(`查询失败: ${e.message}`));
+  $('btnFontVerify').onclick = () => verifyFontRemote().catch((e) => log(`校验失败: ${e.message}`));
+  $('btnFontFlash').onclick = () => startFontFlash();
+  $('btnFontCloudFlash').onclick = async () => {
+    if (!cloudExtFont) return;
+    try {
+      const u8 = await fetchCloudVerified(
+        cloudExtFont.file || cloudExtFont.url,
+        cloudExtFont.size,
+        cloudExtFont.sha256,
+        $('fontStatus'),
+        $('fontProgTxt')
+      );
+      await flashFontBytes(u8, '云端字库');
+    } catch (err) {
+      $('fontStatus').textContent = '下载失败';
+      $('fontProgTxt').textContent = `云端拉取失败: ${err.message}`;
+      log(`云端字库下载失败: ${err.message}`);
+    }
+  };
+  $('btnFontAbort').onclick = () => { fontAbortReq = true; };
+  $('btnClearLog').onclick = () => { logEl.textContent = ''; };
+
+  loadCloudManifest();
+})();
+</script>
+</body>
+</html>

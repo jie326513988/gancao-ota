@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f5efe2">
+  <meta name="description" content="甘草酸不酸的OTA WatchNrf52832 固件中心，支持 Web Bluetooth 无线升级、外挂字库直刷与 SWD 出厂底包烧录。">
+  <title>甘草酸不酸的OTA：nRF52832 手表固件中心</title>
+  <style>
+    /* Hallmark · warm-paper · 8px grid · nRF52832 watch firmware hub */
+    :root {
+      color-scheme: light;
+      --bg: #f5efe2;
+      --surface: #fbf8f1;
+      --surface-subtle: #efe8d8;
+      --surface-hover: #e7decb;
+      --border: #dfd6c3;
+      --border-strong: #c8bca4;
+      --ink: #24211c;
+      --body: #443e35;
+      --muted: #665e51;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --on-primary: #f8faff;
+      --accent: #1d4ed8;
+      --accent-bg: #e6effc;
+      --accent-border: #bfd4f8;
+      --hw-bg: #b84a14;
+      --hw-hover: #9a3c0e;
+      --hw-ink: #fffaf5;
+      --ok-bg: #e5f2e8;
+      --ok-ink: #1e603a;
+      --ok-border: #b6d9bf;
+      --warn-bg: #faefd4;
+      --warn-ink: #8a560b;
+      --warn-border: #e7c982;
+      --err-bg: #fbe8e6;
+      --err-ink: #b42318;
+      --err-border: #f0b9b4;
+      --shadow-card: 0 2px 12px rgba(68, 56, 36, .06);
+      --sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --s-1: 4px;
+      --s-2: 8px;
+      --s-3: 12px;
+      --s-4: 16px;
+      --s-6: 24px;
+      --s-8: 32px;
+      --s-12: 48px;
+      --r-1: 4px;
+      --r-2: 8px;
+      --r-3: 12px;
+      --r-full: 999px;
+      --thumb-md: 96px;
+      --measure: 880px;
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { overflow-x: clip; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--body);
+      font-family: var(--sans);
+      font-size: 15px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); }
+    a:focus-visible, button:focus-visible, input:focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+    h1, h2, h3 { overflow-wrap: break-word; min-width: 0; text-wrap: balance; color: var(--ink); }
+
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--border); }
+    .topbar-inner {
+      width: min(100%, var(--measure));
+      margin: 0 auto;
+      padding: var(--s-3) var(--s-4);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--s-3);
+      flex-wrap: wrap;
+    }
+    .back-link {
+      color: var(--body);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-2);
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .wrap {
+      width: min(100%, var(--measure));
+      margin: 0 auto;
+      padding: var(--s-8) var(--s-4) var(--s-12);
+      display: grid;
+      gap: var(--s-8);
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--s-4);
+      flex-wrap: wrap;
+    }
+    .hero-ident { display: flex; align-items: center; gap: var(--s-4); min-width: 0; }
+    .proj-cover {
+      width: var(--thumb-md);
+      height: var(--thumb-md);
+      border-radius: var(--r-3);
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .hero h1 { margin: 0; font-size: 30px; font-weight: 700; line-height: 1.2; letter-spacing: -0.02em; }
+    .subtitle { margin: var(--s-1) 0 0; color: var(--muted); font-size: 15px; }
+
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+    .cta-row { margin-top: var(--s-2); }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      padding: var(--s-1) var(--s-2);
+      border-radius: var(--r-full);
+      font-size: 12px;
+      font-weight: 600;
+      background: var(--surface-subtle);
+      color: var(--body);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tag.ok { background: var(--ok-bg); color: var(--ok-ink); border-color: var(--ok-border); }
+    .tag.warn { background: var(--warn-bg); color: var(--warn-ink); border-color: var(--warn-border); }
+    .tag.full { background: var(--accent-bg); color: var(--accent); border-color: var(--accent-border); }
+
+    button, .btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--s-2);
+      padding: var(--s-2) var(--s-4);
+      border-radius: var(--r-2);
+      border: 1px solid transparent;
+      background: var(--primary);
+      color: var(--on-primary);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background-color .15s ease, border-color .15s ease, transform .1s ease;
+    }
+    button:hover, .btn-link:hover { background: var(--primary-hover); }
+    button:active:not(:disabled), .btn-link:active { transform: translateY(1px); }
+
+    button.secondary, .btn-link.secondary {
+      background: var(--surface-subtle);
+      color: var(--ink);
+      border-color: var(--border-strong);
+    }
+    button.secondary:hover, .btn-link.secondary:hover { background: var(--surface-hover); border-color: var(--muted); }
+
+    .btn-link.hw {
+      background: var(--hw-bg);
+      color: var(--hw-ink);
+      border-color: var(--hw-hover);
+    }
+    .btn-link.hw:hover { background: var(--hw-hover); }
+
+    button.ghost, .btn-link.ghost {
+      background: transparent;
+      color: var(--muted);
+      border-color: transparent;
+      padding: var(--s-1) var(--s-2);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    button.ghost:hover, .btn-link.ghost:hover { background: var(--surface-subtle); color: var(--ink); }
+    button.mini, .btn-link.mini { padding: var(--s-1) var(--s-3); font-size: 13px; }
+    button:disabled, .btn-link[aria-disabled="true"] { opacity: .45; pointer-events: none; cursor: not-allowed; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-3);
+      padding: var(--s-4);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      gap: var(--s-4);
+      min-width: 0;
+    }
+
+    .latest-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+    .latest-head h2 { margin: 0; font-size: 24px; font-weight: 700; line-height: 1.25; font-family: var(--mono); }
+
+    .notes-box {
+      padding: var(--s-3) var(--s-4);
+      border-radius: var(--r-2);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--body);
+      font-size: 14px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .warn-box {
+      padding: var(--s-3) var(--s-4);
+      border-radius: var(--r-2);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--s-2) var(--s-4);
+      padding: var(--s-3) 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .meta-strip strong { color: var(--ink); font-weight: 600; font-family: var(--mono); }
+
+    .msg {
+      padding: var(--s-3) var(--s-4);
+      border-radius: var(--r-2);
+      background: var(--ok-bg);
+      border: 1px solid var(--ok-border);
+      color: var(--ok-ink);
+      font-size: 13px;
+      word-break: break-word;
+    }
+    .msg.err { border-color: var(--err-border); background: var(--err-bg); color: var(--err-ink); }
+
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); margin-bottom: var(--s-4); }
+    .section-title { margin: 0; font-size: 18px; font-weight: 600; }
+    .section-sub { color: var(--muted); font-size: 13px; }
+    .hw-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s-3); flex-wrap: wrap; }
+    .hw-summary { margin: 0; color: var(--body); font-size: 14px; line-height: 1.6; }
+
+    .hist-list { list-style: none; margin: 0; padding: 0; display: grid; }
+    .hist-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--s-3);
+      padding: var(--s-3) 0;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .hist-list li:first-child { padding-top: var(--s-1); }
+    .hist-list li:last-child { border-bottom: none; padding-bottom: var(--s-1); }
+
+    .hist-meta { display: grid; gap: var(--s-1); min-width: 0; flex: 1 1 280px; }
+    .hist-top { display: flex; align-items: baseline; gap: var(--s-3); flex-wrap: wrap; }
+    .hist-ver { font-family: var(--mono); font-size: 15px; font-weight: 700; color: var(--ink); }
+    .hist-info { font-size: 12px; color: var(--muted); font-family: var(--mono); }
+    .hist-note { font-size: 13px; color: var(--body); word-break: break-word; }
+
+    .methods-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-6); }
+    @media (max-width: 760px) { .methods-grid { grid-template-columns: minmax(0, 1fr); } }
+
+    .method-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--r-3);
+      padding: var(--s-4);
+      box-shadow: var(--shadow-card);
+      display: grid;
+      gap: var(--s-2);
+      align-content: start;
+      min-width: 0;
+    }
+    .method-card h3 { margin: 0; font-size: 15px; font-weight: 600; }
+    .method-card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+    .chk-label {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--s-2);
+      font-size: 13px;
+      color: var(--body);
+      cursor: pointer;
+    }
+    .chk-label input { width: auto; }
+
+    pre.cmd-box {
+      margin: 0;
+      padding: var(--s-3);
+      border-radius: var(--r-2);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--ink);
+      overflow-x: auto;
+    }
+
+    code {
+      padding: 0 var(--s-1);
+      border-radius: var(--r-1);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--ink);
+      word-break: break-all;
+    }
+    .hint { color: var(--muted); font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="../" class="back-link">返回总览</a>
+      <div class="row">
+        <a id="topConsoleLink" href="./console/" class="btn-link secondary mini">蓝牙 OTA 控制台</a>
+        <span id="hubBadge" class="tag">读取中</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div class="hero-ident">
+        <img id="projCover" class="proj-cover" src="./cover.jpg" hidden alt="设备实物图">
+        <div>
+          <h1 id="projHeading">nRF52832 智能手表固件中心</h1>
+          <p id="projSub" class="subtitle">MCUboot 签名无线升级 + Web Bluetooth 控制台 + SWD 出厂底包。</p>
+        </div>
+      </div>
+      <button id="refreshBtn" type="button" class="ghost mini">刷新清单</button>
+    </section>
+
+    <section class="card">
+      <div class="latest-head">
+        <h2 id="latestVer">正在读取 manifest.json</h2>
+        <div class="row">
+          <span id="latestFullBadge" class="tag full" hidden>含 SWD 出厂合并包</span>
+          <span id="latestTarget" class="tag">NRF52832</span>
+        </div>
+      </div>
+
+      <div id="latestNotes" class="notes-box" hidden></div>
+
+      <div class="meta-strip">
+        <span>OTA 升级包 <strong id="latestSize">--</strong></span>
+        <span>语义版本 <strong id="latestSemVer">--</strong></span>
+        <span>发布时间 <strong id="latestDate">--</strong></span>
+        <span>SHA-256 <strong id="latestSha">--</strong></span>
+      </div>
+
+      <div class="row cta-row">
+        <a id="bleConsoleLink" href="./console/" class="btn-link">网页蓝牙一键 OTA</a>
+        <button id="downloadBtn" type="button" class="secondary" disabled>下载 OTA 包 (.bin)</button>
+        <button id="downloadFullBtn" type="button" class="secondary" hidden disabled>下载出厂底包 (.hex)</button>
+        <button id="copyManifestBtn" type="button" class="ghost">复制清单地址</button>
+      </div>
+
+      <div class="hint">提示：无线升级需设备已刷入 MCUboot 出厂底包；打开控制台前请确认手表未处于 HID 翻页器模式。</div>
+      <div id="hubMsg" class="msg" hidden></div>
+    </section>
+
+    <section id="fontCard" class="card" hidden>
+      <div class="hw-head">
+        <h2 class="section-title">配套外挂字库（GD25Q16 · 12/14/18px）</h2>
+        <span id="fontBadge" class="tag ok">--</span>
+      </div>
+      <p id="fontDesc" class="hw-summary"></p>
+      <div class="meta-strip">
+        <span>字库体积 <strong id="fontSize">--</strong></span>
+        <span>字形数量 <strong id="fontGlyphs">--</strong></span>
+        <span>WFNT CRC32 <strong id="fontCrc">--</strong></span>
+        <span>SHA-256 <strong id="fontSha">--</strong></span>
+      </div>
+      <div class="row">
+        <a href="./console/" class="btn-link">前往蓝牙控制台无线烧录</a>
+        <button id="downloadFontBtn" type="button" class="secondary">下载字库 .bin</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="hw-head">
+        <h2 class="section-title">首次刷机 / SWD (J-Link) 底层恢复</h2>
+        <span class="tag">nRF52832_xxAA</span>
+      </div>
+      <div class="warn-box">
+        从原厂固件首次迁移前，请先使用工程内 <code>tools/nrf52-dump</code> 备份完整内部 Flash 与 UICR。日常恢复或重刷底包请勿整片擦除，以免清掉片内 <code>0x7C000</code> 蓝牙 HID 配对信息。
+      </div>
+      <label class="chk-label">
+        <input id="chkFullErase" type="checkbox">
+        首次从原厂迁移 / 清理 UICR（附加 <code>erase</code> 整片擦除，会清空蓝牙绑定）
+      </label>
+      <pre id="jlinkCmdPreview" class="cmd-box"></pre>
+      <div class="row">
+        <button id="dlJlinkBtn" type="button" class="secondary" disabled>下载 .jlink 烧录脚本</button>
+        <button id="copyJlinkCmdBtn" type="button" class="ghost">复制 JLink.exe 命令</button>
+      </div>
+    </section>
+
+    <section id="hwCard" class="card" hidden>
+      <div class="hw-head">
+        <h2 class="section-title">硬件平台与开源资料</h2>
+        <span class="tag">nRF52832</span>
+      </div>
+      <p id="hwSummary" class="hw-summary"></p>
+      <div class="row">
+        <a id="hwLink" class="btn-link hw" href="https://oshwhub.com/" target="_blank" rel="noopener noreferrer">查看开源硬件资料</a>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">历史版本</h2>
+      <ul id="historyList" class="hist-list">
+        <li class="hint">正在加载历史版本</li>
+      </ul>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2 class="section-title">三种升级与维护方式</h2>
+        <span class="section-sub">按当前环境选择</span>
+      </div>
+      <div class="methods-grid">
+        <article class="method-card">
+          <h3>方式 1：网页蓝牙一键 OTA</h3>
+          <p>Chrome / Edge（电脑或 Android）打开 <a href="./console/"><code>/console/</code></a> 连接手表，2M PHY 直传至外挂 GD25Q16 副槽，MCUboot 验签搬运并支持失败自动回滚。</p>
+        </article>
+        <article class="method-card">
+          <h3>方式 2：无线更新外挂字库</h3>
+          <p>同一蓝牙控制台支持 CRC32 增量跳过与 64 KB 极速擦除无线刷新 <code>watch_extfont.bin</code>，无需连接 J-Link 或额外脚本。</p>
+        </article>
+        <article class="method-card">
+          <h3>方式 3：SWD 有线出厂底包</h3>
+          <p>新焊板子或首次启用 MCUboot 时，下载 <code>*-full.hex</code> 配合本页生成的 <code>.jlink</code> 脚本通过 J-Link 一次写入 Bootloader + 主应用。</p>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const projCover = $('projCover');
+    const projHeading = $('projHeading');
+    const projSub = $('projSub');
+    const hubBadge = $('hubBadge');
+    const latestVer = $('latestVer');
+    const latestFullBadge = $('latestFullBadge');
+    const latestTarget = $('latestTarget');
+    const latestSize = $('latestSize');
+    const latestSemVer = $('latestSemVer');
+    const latestDate = $('latestDate');
+    const latestSha = $('latestSha');
+    const latestNotes = $('latestNotes');
+    const downloadBtn = $('downloadBtn');
+    const downloadFullBtn = $('downloadFullBtn');
+    const copyManifestBtn = $('copyManifestBtn');
+    const refreshBtn = $('refreshBtn');
+    const hubMsg = $('hubMsg');
+    const fontCard = $('fontCard');
+    const fontBadge = $('fontBadge');
+    const fontDesc = $('fontDesc');
+    const fontSize = $('fontSize');
+    const fontGlyphs = $('fontGlyphs');
+    const fontCrc = $('fontCrc');
+    const fontSha = $('fontSha');
+    const downloadFontBtn = $('downloadFontBtn');
+    const chkFullErase = $('chkFullErase');
+    const jlinkCmdPreview = $('jlinkCmdPreview');
+    const dlJlinkBtn = $('dlJlinkBtn');
+    const copyJlinkCmdBtn = $('copyJlinkCmdBtn');
+    const hwCard = $('hwCard');
+    const hwSummary = $('hwSummary');
+    const hwLink = $('hwLink');
+    const historyList = $('historyList');
+
+    let latestManifest = null;
+    let latestExtFont = null;
+
+    function fmtBytes(n) {
+      if (!n) return '0 B';
+      if (n < 1024) return n + ' B';
+      if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+      return (n / 1048576).toFixed(2) + ' MB';
+    }
+
+    function fmtDate(iso) {
+      if (!iso) return '--';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso.replace('T', ' ').replace('Z', '');
+      const p = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+    }
+
+    function setHubMsg(text, isErr = false) {
+      hubMsg.hidden = !text;
+      hubMsg.textContent = text;
+      hubMsg.classList.toggle('err', isErr);
+    }
+
+    async function downloadVerified(url, expectedSize, expectedSha, saveName) {
+      if (!url) return;
+      setHubMsg(`正在下载并校验 ${saveName} …`);
+      try {
+        const res = await fetch(url, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const buf = await res.arrayBuffer();
+        if (expectedSize && buf.byteLength !== Number(expectedSize)) {
+          throw new Error(`文件大小不匹配 (${buf.byteLength} != ${expectedSize})`);
+        }
+        if (expectedSha && window.crypto && window.crypto.subtle) {
+          const digest = await window.crypto.subtle.digest('SHA-256', buf);
+          const hex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+          if (hex !== expectedSha.toLowerCase()) {
+            throw new Error('SHA-256 校验失败');
+          }
+        }
+        const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' }));
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = saveName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+        setHubMsg(`SHA-256 校验通过，已保存 ${saveName}（${fmtBytes(buf.byteLength)}）。`);
+      } catch (err) {
+        setHubMsg('下载或校验失败: ' + String(err.message || err), true);
+      }
+    }
+
+    function buildJlinkScriptText() {
+      const fname = (latestManifest && (latestManifest.full_filename || (latestManifest.full_bin && latestManifest.full_bin.split('/').pop()))) || 'watch_nrf52832-full.hex';
+      const lines = [];
+      if (chkFullErase.checked) {
+        lines.push('erase');
+      }
+      lines.push(`loadfile ${fname}`, 'r', 'g', 'exit');
+      return lines.join('\r\n') + '\r\n';
+    }
+
+    function updateJlinkPreview() {
+      const fname = (latestManifest && (latestManifest.full_filename || (latestManifest.full_bin && latestManifest.full_bin.split('/').pop()))) || 'watch_nrf52832-full.hex';
+      const modeLabel = chkFullErase.checked
+        ? '# 首次迁移模式（含 erase 整片擦除，会清空 0x7C000 蓝牙绑定）'
+        : '# 日常恢复模式（保留 0x7C000 蓝牙 HID 配对与外挂 GD25Q16 字库/KV）';
+      const scriptName = `flash_${(latestManifest && latestManifest.version) || 'watch'}.jlink`;
+      jlinkCmdPreview.textContent = `${modeLabel}\nJLink.exe -NoGui 1 -ExitOnError 1 -device nRF52832_xxAA -if SWD -speed 4000 -CommandFile ${scriptName}\n\n# 脚本内容 (${fname} 与脚本放在同一目录):\n${buildJlinkScriptText().trimEnd()}`;
+    }
+
+    function renderHistory(items, slug) {
+      historyList.innerHTML = '';
+      if (!Array.isArray(items) || items.length === 0) {
+        const li = document.createElement('li');
+        li.className = 'hint';
+        li.textContent = '暂无历史版本记录';
+        historyList.appendChild(li);
+        return;
+      }
+      items.forEach((it) => {
+        const li = document.createElement('li');
+        const left = document.createElement('div');
+        left.className = 'hist-meta';
+
+        const top = document.createElement('div');
+        top.className = 'hist-top';
+        const ver = document.createElement('span');
+        ver.className = 'hist-ver';
+        ver.textContent = `v${it.version}`;
+        const sizeInfo = document.createElement('span');
+        sizeInfo.className = 'hist-info';
+        sizeInfo.textContent = fmtBytes(it.size || 0);
+        const dateInfo = document.createElement('span');
+        dateInfo.className = 'hist-info';
+        dateInfo.textContent = fmtDate(it.published_at);
+        top.append(ver, sizeInfo, dateInfo);
+        if (it.full_url) {
+          const fullTag = document.createElement('span');
+          fullTag.className = 'tag full';
+          fullTag.textContent = '含出厂 HEX';
+          top.appendChild(fullTag);
+        }
+        left.appendChild(top);
+
+        if (it.notes) {
+          const note = document.createElement('div');
+          note.className = 'hist-note';
+          note.textContent = it.notes;
+          left.appendChild(note);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'row';
+
+        const btnBin = document.createElement('button');
+        btnBin.type = 'button';
+        btnBin.className = 'secondary mini';
+        btnBin.textContent = '下载 .bin';
+        btnBin.addEventListener('click', () => downloadVerified(it.url, it.size, it.sha256, it.filename || `${slug}-${it.version}-signed.bin`));
+        actions.appendChild(btnBin);
+
+        if (it.full_url) {
+          const btnHex = document.createElement('button');
+          btnHex.type = 'button';
+          btnHex.className = 'ghost mini';
+          btnHex.textContent = '下载 .hex';
+          btnHex.addEventListener('click', () => downloadVerified(it.full_url, it.full_size, it.full_sha256, it.full_filename || `${slug}-${it.version}-full.hex`));
+          actions.appendChild(btnHex);
+        }
+
+        li.append(left, actions);
+        historyList.appendChild(li);
+      });
+    }
+
+    function loadCoverImage(src) {
+      if (!projCover || !src) return;
+      projCover.onload = () => { projCover.hidden = false; };
+      projCover.onerror = () => { projCover.hidden = true; };
+      if (projCover.getAttribute('src') !== src) {
+        projCover.src = src;
+      } else if (projCover.complete) {
+        projCover.hidden = projCover.naturalWidth === 0;
+      }
+    }
+
+    async function loadManifest() {
+      hubBadge.className = 'tag';
+      hubBadge.textContent = '读取中';
+      try {
+        const res = await fetch('./manifest.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const m = await res.json();
+        latestManifest = m;
+        const proj = m.project || m.slug || 'watch_nrf52832';
+        const displayTitle = m.title || proj;
+        document.title = `甘草酸不酸的OTA：${displayTitle}`;
+        projHeading.textContent = `${displayTitle} 固件中心`;
+        if (m.description) projSub.textContent = m.description;
+        if (m.image) loadCoverImage(m.image);
+
+        if (hwCard && (m.hardware_url || m.hardware_summary)) {
+          hwSummary.textContent = m.hardware_summary || m.description || '';
+          hwLink.hidden = !m.hardware_url;
+          if (m.hardware_url) hwLink.href = m.hardware_url;
+          hwCard.hidden = false;
+        } else if (hwCard) {
+          hwCard.hidden = true;
+        }
+
+        hubBadge.className = 'tag ok';
+        hubBadge.textContent = `最新 v${m.version}`;
+        latestVer.textContent = `v${m.version}`;
+        latestFullBadge.hidden = !m.full_url;
+        latestTarget.textContent = `${proj} (${(m.chip || 'nrf52832').toUpperCase()})`;
+        latestSize.textContent = fmtBytes(m.size || 0);
+        latestSemVer.textContent = m.sem_ver || '--';
+        latestDate.textContent = fmtDate(m.published_at);
+        latestSha.textContent = m.sha256 ? (m.sha256.slice(0, 16) + '…') : '--';
+        if (m.notes) {
+          latestNotes.hidden = false;
+          latestNotes.textContent = m.notes;
+        } else {
+          latestNotes.hidden = true;
+        }
+
+        downloadBtn.disabled = !m.url;
+        downloadFullBtn.hidden = !m.full_url;
+        downloadFullBtn.disabled = !m.full_url;
+        dlJlinkBtn.disabled = !m.full_url;
+
+        const resList = Array.isArray(m.resources) ? m.resources : [];
+        latestExtFont = resList.find((r) => r && r.id === 'ext_font') || null;
+        if (latestExtFont) {
+          fontCard.hidden = false;
+          fontBadge.textContent = `WFNT v${latestExtFont.version || '1'}`;
+          fontDesc.textContent = `${latestExtFont.label || '外挂字库'} · ${latestExtFont.notes || ''}`;
+          fontSize.textContent = fmtBytes(latestExtFont.size || 0);
+          fontGlyphs.textContent = String(latestExtFont.glyph_count || '--');
+          fontCrc.textContent = latestExtFont.wfnt_crc32 || '--';
+          fontSha.textContent = latestExtFont.sha256 ? (latestExtFont.sha256.slice(0, 16) + '…') : '--';
+        } else {
+          fontCard.hidden = true;
+        }
+
+        updateJlinkPreview();
+        renderHistory(m.history || [], proj);
+      } catch (err) {
+        hubBadge.className = 'tag warn';
+        hubBadge.textContent = '读取失败';
+        latestVer.textContent = '暂未读取到 manifest.json';
+        setHubMsg('读取 ./manifest.json 失败：' + String(err.message || err), true);
+      }
+    }
+
+    downloadBtn.addEventListener('click', () => {
+      if (!latestManifest) return;
+      downloadVerified(
+        latestManifest.url,
+        latestManifest.size,
+        latestManifest.sha256,
+        latestManifest.filename || `${latestManifest.slug}-${latestManifest.version}-signed.bin`
+      );
+    });
+    downloadFullBtn.addEventListener('click', () => {
+      if (!latestManifest || !latestManifest.full_url) return;
+      downloadVerified(
+        latestManifest.full_url,
+        latestManifest.full_size,
+        latestManifest.full_sha256,
+        latestManifest.full_filename || `${latestManifest.slug}-${latestManifest.version}-full.hex`
+      );
+    });
+    downloadFontBtn.addEventListener('click', () => {
+      if (!latestExtFont) return;
+      downloadVerified(
+        latestExtFont.url || `./${latestExtFont.file}`,
+        latestExtFont.size,
+        latestExtFont.sha256,
+        latestExtFont.filename || 'watch_extfont-v1.bin'
+      );
+    });
+    chkFullErase.addEventListener('change', updateJlinkPreview);
+    dlJlinkBtn.addEventListener('click', () => {
+      const scriptName = `flash_${(latestManifest && latestManifest.version) || 'watch'}.jlink`;
+      const blobUrl = URL.createObjectURL(new Blob([buildJlinkScriptText()], { type: 'text/plain;charset=ascii' }));
+      const a = document.createElement('a');
+      a.href = blobUrl;
+      a.download = scriptName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+      setHubMsg(`已下载 ${scriptName}，请与出厂 .hex 放在同一目录下执行 JLink.exe 命令。`);
+    });
+    copyJlinkCmdBtn.addEventListener('click', async () => {
+      const scriptName = `flash_${(latestManifest && latestManifest.version) || 'watch'}.jlink`;
+      const cmd = `JLink.exe -NoGui 1 -ExitOnError 1 -device nRF52832_xxAA -if SWD -speed 4000 -CommandFile ${scriptName}`;
+      try {
+        await navigator.clipboard.writeText(cmd);
+        setHubMsg('已复制命令：' + cmd);
+      } catch (_) {
+        setHubMsg('请手动复制：' + cmd);
+      }
+    });
+    refreshBtn.addEventListener('click', loadManifest);
+    copyManifestBtn.addEventListener('click', async () => {
+      const url = new URL('./manifest.json', location.href).href;
+      try {
+        await navigator.clipboard.writeText(url);
+        setHubMsg('已复制 Manifest 地址：' + url);
+      } catch (_) {
+        setHubMsg('请手动复制地址：' + url);
+      }
+    });
+
+    loadCoverImage('./cover.jpg');
+    updateJlinkPreview();
+    loadManifest();
+  </script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+{
+  "project": "watch_nrf52832",
+  "slug": "watch_nrf52832",
+  "platform": "nrf52",
+  "chip": "nrf52832",
+  "capabilities": [
+    "swd",
+    "ble_ota",
+    "ble_console",
+    "ble_font_ota"
+  ],
+  "format": "bin",
+  "filename": "watch_nrf52832-26121502-signed.bin",
+  "version": "26121502",
+  "sem_ver": "26.12.15+2",
+  "bin": "firmware/watch_nrf52832-26121502-signed.bin",
+  "url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/firmware/watch_nrf52832-26121502-signed.bin",
+  "size": 304574,
+  "sha256": "02ccffb6a826738907aa4c0a47124e0520f86d643cf9c2986db256d784161dde",
+  "published_at": "2026-12-15T02:24:09Z",
+  "notes": "feat: 接入 MCUboot 蓝牙高速无线 OTA（GD25Q16 外挂槽 + 2M PHY + 自动回滚）、BLE 加密实时日志与 12/14/18px 开源外挂字库",
+  "full_bin": "firmware/watch_nrf52832-26121502-full.hex",
+  "full_filename": "watch_nrf52832-26121502-full.hex",
+  "full_url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/firmware/watch_nrf52832-26121502-full.hex",
+  "full_size": 951741,
+  "full_sha256": "b31a56a5f067c006d64538ac0eacbccf61a45cfea71c95e8303889aefc4c4184",
+  "history": [
+    {
+      "version": "26121502",
+      "sem_ver": "26.12.15+2",
+      "filename": "watch_nrf52832-26121502-signed.bin",
+      "bin": "firmware/watch_nrf52832-26121502-signed.bin",
+      "url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/firmware/watch_nrf52832-26121502-signed.bin",
+      "size": 304574,
+      "sha256": "02ccffb6a826738907aa4c0a47124e0520f86d643cf9c2986db256d784161dde",
+      "published_at": "2026-12-15T02:24:09Z",
+      "notes": "feat: 接入 MCUboot 蓝牙高速无线 OTA（GD25Q16 外挂槽 + 2M PHY + 自动回滚）、BLE 加密实时日志与 12/14/18px 开源外挂字库",
+      "full_bin": "firmware/watch_nrf52832-26121502-full.hex",
+      "full_filename": "watch_nrf52832-26121502-full.hex",
+      "full_url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/firmware/watch_nrf52832-26121502-full.hex",
+      "full_size": 951741,
+      "full_sha256": "b31a56a5f067c006d64538ac0eacbccf61a45cfea71c95e8303889aefc4c4184"
+    }
+  ],
+  "console_url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/console/",
+  "resources": [
+    {
+      "id": "ext_font",
+      "label": "GD25Q16 外部字库 (12/14/18px 开源字体)",
+      "version": "1",
+      "filename": "watch_extfont-v1.bin",
+      "file": "resources/watch_extfont-v1.bin",
+      "url": "https://jie326513988.github.io/gancao-ota/watch_nrf52832/resources/watch_extfont-v1.bin",
+      "size": 1068064,
+      "sha256": "bcdc7ed1e8d46e0d20b042eab8cfa12c7f6b2a38793b4b7a9b9eba6f97319ff2",
+      "glyph_count": 12000,
+      "wfnt_crc32": "0xb41335aa",
+      "notes": "Fusion Pixel / Barlow / Tong Pixel Sans / Unifont / Source Han Sans SC (SIL OFL / GPL-FE)"
+    }
+  ],
+  "title": "nRF52832 反射屏智能手表",
+  "description": "nRF52832 1.28寸 JDI 8色反射屏手表",
+  "hardware_summary": "基于 nRF52832（512KB Flash / 64KB RAM）、1.28 寸 176×176 JDI 低功耗反射屏、IT7259 电容触摸与 2MB GD25Q16 外挂字库/OTA 副槽。"
+}

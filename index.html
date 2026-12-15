@@ -386,7 +386,7 @@
     <div class="topbar-inner">
       <a href="./" class="brand" id="siteTitle">甘草酸不酸的OTA</a>
       <div class="row">
-        <a href="./flasher/" class="btn-link secondary mini">网页烧录器</a>
+        <a href="./flasher/" class="btn-link secondary mini">ESP32 网页烧录器</a>
         <span id="hubBadge" class="tag">读取中</span>
         <button id="refreshBtn" type="button" class="ghost mini">刷新</button>
       </div>
@@ -417,21 +417,21 @@
 
     <section>
       <div class="section-head">
-        <h2>三种升级与烧录方式</h2>
-        <span class="section-sub">按设备当前状态选择</span>
+        <h2>升级与烧录方式</h2>
+        <span class="section-sub">按硬件平台与设备状态选择</span>
       </div>
       <div class="methods-grid">
         <article class="method-card">
-          <h3>方式 A：设备直连云端升级</h3>
-          <p>设备已连网时，进入配网台「状态 / 无线固件升级」即可自动拉取 <code>manifest.json</code> 升级，带失败回滚保护。</p>
+          <h3>ESP32：Wi-Fi OTA 与网页串口</h3>
+          <p>支持设备端直连云端 <code>manifest.json</code> 无线升级、热点 <code>192.168.4.1</code> 中转刷入，或打开 <a href="./flasher/"><code>/flasher/</code></a> 免驱 USB 一键烧录。</p>
         </article>
         <article class="method-card">
-          <h3>方式 B：浏览器中转无线刷入</h3>
-          <p>下载校验后的 <code>.bin</code> 文件，连接设备热点 <code>192.168.4.1</code> 通过网页上传完成无线更新。</p>
+          <h3>nRF52：网页蓝牙极速 OTA</h3>
+          <p>桌面或 Android Chrome/Edge 打开设备蓝牙控制台，2M PHY 加密无线升级 MCUboot 签名固件（带自动回滚）与 GD25Q16 外挂字库。</p>
         </article>
         <article class="method-card">
-          <h3>方式 C：USB 网页高速烧录</h3>
-          <p>桌面 Chrome 或 Edge 打开 <a href="./flasher/"><code>/flasher/</code></a> 直连串口一键刷写完整出厂包或单应用，免装驱动。</p>
+          <h3>首次刷机：出厂底包与 SWD</h3>
+          <p>全新芯片请先使用完整出厂包：ESP32 通过 <code>/flasher/</code> 写入 <code>0x0</code> 整包；nRF52 使用 J-Link 写入合并 <code>*-full.hex</code>。</p>
         </article>
       </div>
     </section>
@@ -439,10 +439,10 @@
     <details class="dev-spec">
       <summary>开发者：多项目目录与发布规范</summary>
       <ol class="spec-list">
-        <li>每个项目在仓库根目录拥有独立目录：<code>/&lt;project_slug&gt;/manifest.json</code>、<code>/&lt;project_slug&gt;/index.html</code>、<code>/&lt;project_slug&gt;/cover.jpg</code> 与 <code>/&lt;project_slug&gt;/firmware/*.bin</code>；</li>
-        <li>当前已接入 <code>jdi_096</code>（ESP32-C3，4MB 双槽 OTA）与 <code>mini_2812</code>（ESP32-S3，16MB 双槽 OTA + LittleFS）；</li>
-        <li>硬件固件内配置对应项目清单地址：<code>https://jie326513988.github.io/gancao-ota/&lt;project_slug&gt;/manifest.json</code>；</li>
-        <li>使用 <code>tools/ota_publish.py --project-slug &lt;slug&gt; --full-bin &lt;merged-binary.bin&gt; --hub-template tools/ota_pages/hub_index.html</code> 发布新版本时，会自动合并 <code>projects.json</code> 并附带完整出厂包。</li>
+        <li>每个项目在仓库根目录拥有独立目录：<code>/&lt;project_slug&gt;/manifest.json</code>、<code>/&lt;project_slug&gt;/index.html</code>、<code>/&lt;project_slug&gt;/cover.jpg</code> 与 <code>/&lt;project_slug&gt;/firmware/*</code>；</li>
+        <li>当前已接入 ESP32 系列（<code>jdi_096</code>、<code>mini_2812</code>）与 nRF52 系列（<code>watch_nrf52832</code>，MCUboot 外挂槽蓝牙 OTA）；</li>
+        <li>设备端或网页控制台通过项目清单拉取版本信息：<code>https://jie326513988.github.io/gancao-ota/&lt;project_slug&gt;/manifest.json</code>；</li>
+        <li>ESP32 工程使用 <code>tools/ota_publish.py</code>、nRF52 工程使用 <code>tools/ota_publish_nrf.py</code> 发布新版本，均会自动安全合并 <code>projects.json</code> 并保留其它项目。</li>
       </ol>
     </details>
   </main>
@@ -476,8 +476,19 @@
       hubMsg.classList.toggle('err', isErr);
     }
 
+    function hasCap(p, cap) {
+      if (p && Array.isArray(p.capabilities)) return p.capabilities.includes(cap);
+      const plat = String((p && p.platform) || '').toLowerCase();
+      const chip = String((p && p.chip) || 'esp32').toLowerCase();
+      if (plat === 'nrf52' || chip.startsWith('nrf')) {
+        return cap === 'swd' || cap === 'ble_ota' || cap === 'ble_console';
+      }
+      return cap === 'wifi_ota' || cap === 'web_serial';
+    }
+
     async function downloadItem(p) {
       if (!p || !p.url) return;
+      const saveName = p.filename || `${p.project || p.slug}-${p.version}.bin`;
       setHubMsg(`正在下载并校验 ${p.slug} v${p.version} …`);
       try {
         const res = await fetch(p.url, { cache: 'no-store' });
@@ -496,12 +507,12 @@
         const blobUrl = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' }));
         const a = document.createElement('a');
         a.href = blobUrl;
-        a.download = `${p.project || p.slug}-${p.version}.bin`;
+        a.download = saveName;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
         setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
-        setHubMsg(`校验通过，已保存 ${p.project || p.slug}-${p.version}.bin（${fmtBytes(buf.byteLength)}）。`);
+        setHubMsg(`校验通过，已保存 ${saveName}（${fmtBytes(buf.byteLength)}）。`);
       } catch (err) {
         setHubMsg('下载或校验失败: ' + String(err.message || err), true);
       }
@@ -561,10 +572,16 @@
         chipPill.textContent = (p.chip || 'esp32').toUpperCase();
 
         titleRow.append(h3, chipPill);
+        if (hasCap(p, 'ble_ota')) {
+          const blePill = document.createElement('span');
+          blePill.className = 'chip-pill full';
+          blePill.textContent = '蓝牙 OTA';
+          titleRow.appendChild(blePill);
+        }
         if (p.full_url) {
           const fullPill = document.createElement('span');
           fullPill.className = 'chip-pill full';
-          fullPill.textContent = '含完整包';
+          fullPill.textContent = hasCap(p, 'swd') ? '含出厂底包' : '含完整包';
           titleRow.appendChild(fullPill);
         }
         titleWrap.appendChild(titleRow);
@@ -614,11 +631,22 @@
         enterLink.className = 'btn-link';
         enterLink.href = `./${encodeURIComponent(p.slug)}/`;
         enterLink.textContent = '查看详情';
+        row.appendChild(enterLink);
 
-        const flashLink = document.createElement('a');
-        flashLink.className = 'btn-link secondary';
-        flashLink.href = `./flasher/?project=${encodeURIComponent(p.slug)}`;
-        flashLink.textContent = 'USB 烧录';
+        if (hasCap(p, 'web_serial')) {
+          const flashLink = document.createElement('a');
+          flashLink.className = 'btn-link secondary';
+          flashLink.href = `./flasher/?project=${encodeURIComponent(p.slug)}`;
+          flashLink.textContent = 'USB 烧录';
+          row.appendChild(flashLink);
+        }
+        if (hasCap(p, 'ble_console') || p.console_url) {
+          const conLink = document.createElement('a');
+          conLink.className = 'btn-link secondary';
+          conLink.href = p.console_url || `./${encodeURIComponent(p.slug)}/console/`;
+          conLink.textContent = '蓝牙 OTA';
+          row.appendChild(conLink);
+        }
 
         const dlBtn = document.createElement('button');
         dlBtn.type = 'button';
@@ -640,7 +668,6 @@
           }
         });
 
-        row.append(enterLink, flashLink);
         if (p.hardware_url) {
           const hwLink = document.createElement('a');
           hwLink.className = 'btn-link hw';
